@@ -33,7 +33,7 @@ import {
   X,
 } from "lucide-react";
 
-import { translateToHindi } from "../../utils/translateText";
+
 function FieldWorkerTicketCreateEdit() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -59,14 +59,7 @@ function FieldWorkerTicketCreateEdit() {
     "ticketstatus",
     "yesno",
   ]);
-  const [hindiTranslation, setHindiTranslation] = useState({
-    title: "",
-    description: "",
-    roomNo: "",
-    bedNo: "",
-  });
-
-  const [isTranslating, setIsTranslating] = useState(false);
+ 
   const { data: managerData } = useManagerEmployees();
   const { data: employeeData } = useEmployeeDetailsData({
     page: 1,
@@ -254,9 +247,7 @@ function FieldWorkerTicketCreateEdit() {
       }
     });
 
-    for (const [key, value] of formData.entries()) {
-      console.log(key, value);
-    }
+   
     if (!id) {
       formData.append("createdBy", currentUser?.user?.role || "");
       formData.append("createdByName", currentUser?.user?.name || "");
@@ -325,61 +316,15 @@ function FieldWorkerTicketCreateEdit() {
     }
   };
 
-useEffect(() => {
-  const ticket = singleTicket?.data;
 
-  if (!id || !ticket) return;
-
-  let active = true;
-
-  const translateTicket = async () => {
-    setIsTranslating(true);
-
-    try {
-      const [
-        translatedTitle,
-        translatedDescription,
-        translatedRoomNo,
-        translatedBedNo,
-      ] = await Promise.all([
-        translateToHindi(ticket.title || ""),
-        translateToHindi(ticket.description || ""),
-        translateToHindi(String(ticket.roomNo || "")),
-        translateToHindi(String(ticket.bedNo || "")),
-      ]);
-
-      if (active) {
-        setHindiTranslation({
-          title: translatedTitle,
-          description: translatedDescription,
-          roomNo: translatedRoomNo,
-          bedNo: translatedBedNo,
-        });
-      }
-    } catch (error) {
-      console.error("Translation failed:", error);
-    } finally {
-      if (active) setIsTranslating(false);
-    }
-  };
-
-  translateTicket();
-
-  return () => {
-    active = false;
-  };
-}, [
-  id,
-  singleTicket?.data?.title,
-  singleTicket?.data?.description,
-  singleTicket?.data?.roomNo,
-  singleTicket?.data?.bedNo,
-]);
   const isSubmitting = isUpdateTicket;
 
   const handleMobileSubmit = (data) => {
     handleSubmit(onSubmit)();
   };
+
+
+  
   return (
     <div className="max-w-12xl mx-auto px-2">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -397,7 +342,7 @@ useEffect(() => {
 
               <button
                 type="button"
-                onClick={() => navigate("/tickets")}
+                onClick={() => navigate("/field-worker-ticket")}
                 className="rounded-full p-2"
               >
                 <X size={21} />
@@ -429,9 +374,7 @@ useEffect(() => {
                       कमरा नंबर
                     </label>
                     <div className="truncate text-xs font-semibold text-gray-800">
-                      {isTranslating
-                        ? "अनुवाद हो रहा है..."
-                        : hindiTranslation.roomNo || watch("roomNo") || "-"}
+                      {watch("roomNo") || "-"}
                     </div>
                   </div>
 
@@ -441,25 +384,12 @@ useEffect(() => {
                       बेड नंबर
                     </label>
                     <div className="truncate text-xs font-semibold text-gray-800">
-                      {isTranslating
-                        ? "अनुवाद हो रहा है..."
-                        : hindiTranslation.bedNo || watch("bedNo") || "-"}
+                      {watch("bedNo") || "-"}
                     </div>
                   </div>
                 </div>
 
-                {/* TICKET TITLE */}
-                <div>
-                  <label className="mb-1 block text-[11px] font-medium text-gray-500">
-                    टिकट का शीर्षक
-                  </label>
-
-                  <div className="text-sm font-semibold text-gray-800">
-                    {isTranslating
-                      ? "अनुवाद हो रहा है..."
-                      : hindiTranslation.title || watch("title") || "-"}
-                  </div>
-                </div>
+         
 
                 {/* DESCRIPTION */}
                 <div>
@@ -468,11 +398,10 @@ useEffect(() => {
                   </label>
 
                   <div className="min-h-16 whitespace-pre-wrap rounded-lg bg-gray-50 p-2 text-sm text-gray-700">
-                    {isTranslating
-                      ? "अनुवाद हो रहा है..."
-                      : hindiTranslation.description ||
-                        watch("description") ||
-                        "-"}
+                    {singleTicket?.data?.hindiDescription ||
+                      watch("hindiDescription") ||
+                      watch("description") ||
+                      "-"}
                   </div>
                 </div>
                 {/* SECOND ROW - ASSIGNEE + ATTACHMENT */}

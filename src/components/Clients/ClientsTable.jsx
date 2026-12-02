@@ -28,6 +28,7 @@ import RentGenerationLogPopup from "./RentGenerationLogPopup";
 import Loader from "../common/Loader";
 import { Play, File } from "lucide-react";
 import { TableFilePreview } from "../common/FilePreview";
+import { IoClose } from "react-icons/io5";
 const ClientsTable = () => {
   const { canAdd, canEdit, canDelete, canSingleView } = useAuthorization();
   const { user } = useAuth();
@@ -300,6 +301,15 @@ const ClientsTable = () => {
   const totalPages = clients?.totalPages || 1;
 
   const totalRecords = clients?.totalRecords || 0;
+  const totalActiveClientCount = clients?.totalActiveClientCount || 0;
+  const monthlyRentTotalAmount = clients?.monthlyRentTotalAmount || 0;
+  const depositTotalAmount = clients?.depositTotalAmount || 0;
+  const currentDueTotalAmount = clients?.currentDueTotalAmount || 0;
+
+  const formatAmount = (amount) =>
+    Number(amount).toLocaleString("en-IN", {
+      maximumFractionDigits: 2,
+    });
 
   const paginatedData = bookings;
 
@@ -394,24 +404,77 @@ const ClientsTable = () => {
   return (
     <>
       <div className="space-y-5">
-        {/* HEADER */}
+
+   {/* HEADER */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 py-2">
           <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-xl md:text-2xl font-bold uppercase">Client Master</h1>
-              <p className="text-sm text-gray-500">Manage all clients</p>
+            <div className="flex gap-6">
+              <div>
+                <h1 className="text-xl md:text-2xl font-bold uppercase">
+                  Client Master
+                </h1>
+                <p className="text-sm text-gray-500">Manage all clients</p>
+              </div>
+              {/* CLIENT SUMMARY */}
+           
+
+
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                setSelectedRentLog(rentGenerationLogsResponse?.data)
-              }
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100"
-            >
-              Rent Generation Logs
-            </button>
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedRentLog(rentGenerationLogsResponse?.data)
+                }
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100"
+              >
+                Rent Generation Logs
+              </button>
+            </div>
+            
           </div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+  {/* Active Clients */}
+  <div className="rounded-lg border border-gray-200 bg-white px-3 py-2">
+    <p className="text-[11px] font-medium text-gray-500">
+      Active Clients
+    </p>
+    <h3 className="text-base font-bold text-gray-800 mt-0.5">
+      {totalActiveClientCount.toLocaleString("en-IN")}
+    </h3>
+  </div>
+
+  {/* Monthly Rent */}
+  <div className="rounded-lg border border-gray-200 bg-white px-3 py-2">
+    <p className="text-[11px] font-medium text-gray-500">
+      Monthly Rent
+    </p>
+    <h3 className="text-base font-bold text-gray-800 mt-0.5">
+      ₹{formatAmount(monthlyRentTotalAmount)}
+    </h3>
+  </div>
+
+  {/* Deposit */}
+  <div className="rounded-lg border border-gray-200 bg-white px-3 py-2">
+    <p className="text-[11px] font-medium text-gray-500">
+      Deposit Total
+    </p>
+    <h3 className="text-base font-bold text-gray-800 mt-0.5">
+      ₹{formatAmount(depositTotalAmount)}
+    </h3>
+  </div>
+
+  {/* Current Due */}
+  <div className="rounded-lg border border-red-100 bg-red-50/50 px-3 py-2">
+    <p className="text-[11px] font-medium text-gray-500">
+      Current Due
+    </p>
+    <h3 className="text-base font-bold text-red-600 mt-0.5">
+      ₹{formatAmount(currentDueTotalAmount)}
+    </h3>
+  </div>
+</div>
         </div>
 
         {/* TABLE */}
@@ -446,40 +509,60 @@ const ClientsTable = () => {
                 )}
               </div>
 
-              {/* FILTER CHIPS */}
-              {filterLabels.length > 0 && (
-                <div className="w-full min-w-0 lg:flex-1">
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
-                    {filterLabels.map((filter) => (
+             {/* FILTER CHIPS */}
+              {/* ACTIVE FILTER CHIPS */}
+              {Object.entries(filters).some(
+                ([key, value]) =>
+                  key !== "propertyCode" &&
+                  value !== "" &&
+                  value !== null &&
+                  value !== undefined,
+              ) && (
+                <div className="flex items-center mx-2 gap-2 shrink-0 max-w-[450px] overflow-x-auto overflow-y-hidden whitespace-nowrap px-2 py-1 scrollbar-thin">
+                  {Object.entries(filters).map(([key, value]) => {
+                    if (
+                      key === "propertyCode" ||
+                      value === "" ||
+                      value === null ||
+                      value === undefined
+                    ) {
+                      return null;
+                    }
+
+                    return (
                       <div
-                        key={filter.key}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-xs shadow-sm"
+                        key={key}
+                        className="flex items-center gap-2 bg-slate-100 border border-slate-300 text-slate-700 px-3 py-1.5 rounded-full text-sm whitespace-nowrap shrink-0"
                       >
-                        <span className="font-semibold text-slate-500">
-                          {filter.title}:
+                        <span className="font-medium">
+                          {filterLabels[key] || key}:
                         </span>
 
-                        <span className="max-w-28 truncate font-medium text-slate-800">
-                          {filter.value}
+                        <span>
+                          {key === "loginEnabled"
+                            ? value === true || value === "true"
+                              ? "Enabled"
+                              : "Disabled"
+                            : Array.isArray(value)
+                              ? value.join(", ")
+                              : key === "propertyId"
+                                ? filters.propertyCode || value
+                                : value}
                         </span>
 
                         <button
                           type="button"
-                          onClick={() => {
-                            removeFilter(filter.key);
-                            setCurrentPage(1);
-                          }}
-                          className="ml-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-red-100 hover:text-red-600"
-                          aria-label={`Remove ${filter.title} filter`}
+                          onClick={() => removeFilter(key)}
+                          className="text-gray-500 hover:text-red-600 shrink-0"
+                          aria-label={`Remove ${filterLabels[key] || key} filter`}
                         >
-                          ✕
+                          <IoClose size={16} />
                         </button>
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-              )}
-
+              )}  
               {/* RESET AND ACTION BUTTONS */}
               <div className="flex w-full flex-wrap items-center gap-2 lg:ml-auto lg:w-auto lg:shrink-0">
                 {(hasActiveFilters ||

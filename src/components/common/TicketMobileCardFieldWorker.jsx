@@ -13,8 +13,7 @@ import { Link } from "react-router-dom";
 import { formatDate, formatDateAndTime } from "../../utils/dateFormatter";
 
 import { TableFilePreview } from "../../components/common/FilePreview";
-import { useEffect, useState } from "react";
-import { translateToHindi } from "../../utils/translateText";
+
 const statusColors = {
   Open: "bg-red-100 text-red-700",
   Acknowledged: "bg-blue-100 text-blue-700",
@@ -42,55 +41,7 @@ const TicketMobileCardFieldWorker = ({
 
   const propertyLocation =
     item.propertyLocation || item.propertyId?.propertyLocation || "-";
-const [hindiTranslation, setHindiTranslation] = useState({
-  title: "",
-  description: "",
-  roomNo: "",
-  bedNo: "",
-});
 
-const [isTranslating, setIsTranslating] = useState(false);
-
-useEffect(() => {
-  let active = true;
-
-  const translateTicket = async () => {
-    setIsTranslating(true);
-
-    try {
-      const [
-        translatedTitle,
-        translatedDescription,
-        translatedRoomNo,
-        translatedBedNo,
-      ] = await Promise.all([
-        translateToHindi(item.title || ""),
-        translateToHindi(item.description || ""),
-        translateToHindi(String(item.roomNo || "")),
-        translateToHindi(String(item.bedNo || "")),
-      ]);
-
-      if (active) {
-        setHindiTranslation({
-          title: translatedTitle,
-          description: translatedDescription,
-          roomNo: translatedRoomNo,
-          bedNo: translatedBedNo,
-        });
-      }
-    } catch (error) {
-      console.error("Ticket translation failed:", error);
-    } finally {
-      if (active) setIsTranslating(false);
-    }
-  };
-
-  translateTicket();
-
-  return () => {
-    active = false;
-  };
-}, [item._id, item.title, item.description, item.roomNo, item.bedNo]);
   return (
     <article className="w-full overflow-hidden rounded-xl border border-gray-200 bg-gray-100 shadow-sm">
       {/* HEADER */}
@@ -162,9 +113,7 @@ useEffect(() => {
             </label>
 
             <p className="truncate text-xs font-bold text-gray-800">
-              {isTranslating
-                ? "अनुवाद हो रहा है..."
-                : hindiTranslation.roomNo || item.roomNo || "-"}
+              {item.roomNo || "-"}
             </p>
           </div>
 
@@ -174,28 +123,10 @@ useEffect(() => {
             </label>
 
             <p className="truncate text-xs font-bold text-gray-800">
-              {isTranslating
-                ? "अनुवाद हो रहा है..."
-                : hindiTranslation.bedNo || item.bedNo || "-"}
+              {item.bedNo || "-"}
             </p>
           </div>
         </div>
-
-        {/* TICKET TITLE */}
-        {/* TICKET TITLE */}
-        <div className="rounded-lg border border-gray-200 bg-white p-3">
-          <label className="mb-1 block text-[10px] font-semibold text-gray-500">
-            टिकट का शीर्षक
-          </label>
-
-          <p className="break-words text-sm font-bold text-gray-800">
-            {isTranslating
-              ? "अनुवाद हो रहा है..."
-              : hindiTranslation.title || item.title || "-"}
-          </p>
-        </div>
-
-        {/* DESCRIPTION */}
         {/* DESCRIPTION */}
         <div className="rounded-lg border border-gray-200 bg-white p-3">
           <label className="mb-2 flex items-center gap-1 text-xs font-semibold text-gray-600">
@@ -204,11 +135,7 @@ useEffect(() => {
           </label>
 
           <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700">
-            {isTranslating
-              ? "अनुवाद हो रहा है..."
-              : hindiTranslation.description ||
-                item.description ||
-                "कोई विवरण नहीं"}
+            {item.hindiDescription || item.description || "कोई विवरण नहीं"}
           </p>
         </div>
 
@@ -256,7 +183,6 @@ useEffect(() => {
           </div>
         </div>
 
- 
         {/* ATTACHMENTS */}
         <div className="rounded-lg border border-gray-200 bg-white p-3">
           <label className="mb-2 flex items-center gap-1 text-xs font-semibold text-gray-600">

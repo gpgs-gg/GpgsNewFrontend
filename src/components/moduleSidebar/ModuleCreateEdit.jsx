@@ -131,7 +131,7 @@ const ModuleCreateEdit = () => {
 
             toast.success(response?.message || "Module updated successfully");
 
-            navigate("/modules");
+            navigate("/dashboard");
           },
 
           onError: (error) => {
@@ -155,7 +155,7 @@ const ModuleCreateEdit = () => {
 
         toast.success(response?.message || "Module created successfully");
 
-        navigate("/modules");
+        navigate("/dashboard");
       },
 
       onError: (error) => {

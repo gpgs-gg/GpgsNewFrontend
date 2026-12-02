@@ -73,9 +73,9 @@ import PropertyExpenses from "../components/PropertyExpenses/Main";
 import { useEffect } from "react";
 import HeroVideoSettings from "../components/admin/WebsiteSettings/HeroVideoSettings";
 import TicketDashboard from "../components/tickets/TicketDashboard";
-import FieldWorkerTicketCreateEdit from "../components/tickets/FieldWorkerTicketCreateEdit";
 import BankDetailsList from "../components/BankDetails/BankDetailsList";
-
+import FieldWorkerTickets from "../pages/FieldWorkerTickets";
+import FieldWorkerTicketCreateEdit from "../components/field_worker_tickets/FieldWorkerTicketCreateEdit";
 const AppRoutes = () => {
   const { user } = useAuth();
   const location = useLocation();
@@ -204,6 +204,10 @@ const AppRoutes = () => {
             />
             <Route path="/tickets/view/:id" element={<TicketView />} />
             <Route path="/tickets" element={<Tickets />} />
+            <Route
+              path="/field-worker-ticket"
+              element={<FieldWorkerTickets />}
+            />
             <Route path="/tickets/dashboard" element={<TicketDashboard />} />
             <Route path="/bank-transactions" element={<BankTransaction />} />
             <Route

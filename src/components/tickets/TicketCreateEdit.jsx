@@ -29,6 +29,7 @@ import { useEmployeeDetailsData } from "../EmployeeDetails/Services/index";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "../../context/authContext";
 import { compressAttachment } from "../../utils/compressFile";
+import { Copy } from "lucide-react";
 function TicketCreateEdit() {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -38,7 +39,7 @@ function TicketCreateEdit() {
     handleSubmit,
     reset,
     setValue,
-    watch,
+    watch,getValues,
     formState: { errors, isDirty },
   } = useForm();
   const { user } = useAuth();
@@ -879,7 +880,7 @@ function TicketCreateEdit() {
           <h2 className="text-xl font-semibold mb-4">Description</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="form-group">
+        <div className="form-group relative">
               <textarea
                 disabled={id ? true : false}
                 rows={5}
@@ -888,16 +889,50 @@ function TicketCreateEdit() {
                 })}
                 className="form-input"
               />
+
               {errors.description && (
                 <p className="text-red-500 text-sm mt-1">
                   {errors.description.message}
                 </p>
               )}
+
               <label className="form-label form-label required-label">
                 Description
               </label>
-            </div>
 
+              <button
+                type="button"
+                onClick={async () => {
+                  const title = getValues("title");
+                  const description = getValues("description");
+
+                  if (!title?.trim() && !description?.trim()) {
+                    toast.dismiss();
+                    toast.error("Title and Description are empty");
+                    return;
+                  }
+
+                  const copyText = `Title: ${title || ""}
+
+Description: ${description || ""}`;
+
+                  try {
+                    await navigator.clipboard.writeText(copyText);
+
+                    toast.dismiss();
+                    toast.success("Title and Description copied successfully");
+                  } catch (error) {
+                    console.error("Copy Error:", error);
+                    toast.dismiss();
+                    toast.error("Failed to copy details");
+                  }
+                }}
+                className="absolute top-2  right-2 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-md px-2 py-1 text-sm font-medium flex items-center gap-1"
+              >
+                <Copy size={15} />
+                {/* Copy */}
+              </button>
+            </div>
             <div className="form-group md:col-span-1">
               <input
                 type="file"
@@ -1085,7 +1120,48 @@ function TicketCreateEdit() {
             )}
           </div>
         </div>
+{/* Hindi Title */}
+        {/* <div className="form-group">
+          <input
+            {...register("hindiTitle", {
+              required: "Hindi Title is required",
+            })}
+            className="form-input"
+            placeholder=" "
+          />
 
+          {errors.hindiTitle && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.hindiTitle.message}
+            </p>
+          )}
+
+          <label className="form-label required-label">
+            Hindi Title (हिंदी शीर्षक)
+          </label>
+        </div> */}
+
+        {/* Hindi Description */}
+        <div className="form-group">
+          <textarea
+            rows={5}
+            {...register("hindiDescription", {
+              required: "Hindi Description is required",
+            })}
+            className="form-input"
+            placeholder=" "
+          />
+
+          {errors.hindiDescription && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.hindiDescription.message}
+            </p>
+          )}
+
+          <label className="form-label required-label">
+            Hindi Description (हिंदी विवरण)
+          </label>
+        </div>
         {/* Owner Details */}
         {id && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">

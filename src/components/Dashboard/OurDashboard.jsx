@@ -9,6 +9,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import usePageTitle from "../hooks/usePageTitle";
 import { useClientDocumentDashboardStats } from "../Clients/services/index";
 import { Users, FileText, CheckCircle2, Clock } from "lucide-react";
+import ClientDocumentRemainingModal from "./ClientDocumentRemainingModal";
 // Convert date to Indian timezone and get YYYY-MM-DD
 const getIndianDateKey = (date) => {
   if (!date) return "";
@@ -69,7 +70,11 @@ const clientDocumentStats = clientDocumentResponse?.data || {};
 const clientDocuments = Array.isArray(clientDocumentStats.documents)
   ? clientDocumentStats.documents
   : [];
-
+const [selectedClientDocument, setSelectedClientDocument] = useState(null);
+  const [showExpiredClients, setShowExpiredClients] = useState(false);
+  const expiredClientList = Array.isArray(clientDocumentStats.expiredClientList)
+    ? clientDocumentStats.expiredClientList
+    : [];
 const totalClients = clientDocumentStats.totalClients || 0;
 const completedClients = clientDocumentStats.completed || 0;
 const remainingClients = clientDocumentStats.remaining || 0;
@@ -439,8 +444,8 @@ const completionPercentage = clientDocumentStats.completionPercentage || 0;
       </div>
 
    
-   {/* Client Documents Dashboard */}
-      <div className="w-full max-w-lg">
+{/* Client Documents Dashboard */}
+      <div className="w-full max-w-lg col-span-2">
         {/* Summary Card */}
         <section className="overflow-hidden rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4 shadow-sm">
           <div className="flex items-start justify-between gap-3">
@@ -493,35 +498,24 @@ const completionPercentage = clientDocumentStats.completionPercentage || 0;
               </p>
             </div>
           </div> */}
-          {/* Expired Agreement Summary */}
-          <div className="grid grid-cols-3 gap-2">
 
-          <div className="col-span-2 mt-3 rounded-lg border border-red-200 bg-red-50 p-3">
+          {/* Footer */}
+          <div className="mt-4 rounded-lg border border-blue-100 bg-white p-2.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="rounded-lg bg-red-100 p-2 text-red-600">
-                  <Clock size={17} />
-                </div>
+              <span className="text-xs font-semibold text-slate-700">
+                Overall Document Completion
+              </span>
+              {/* <span className="text-sm font-bold text-blue-700">
+                {isClientDocumentLoading ? "..." : `${completionPercentage}%`}
+              </span> */}
+            </div>
 
-                <div>
-                  <p className="text-xs font-semibold text-red-800">
-                    Expired Agreements
-                  </p>
-                   <p className="mt-1 text-[10px] text-slate-500">
+            <p className="mt-1 text-[10px] text-slate-500">
               520 out of 720 clients fully completed
             </p>
-                </div>
-              </div>
-
-              <span className="text-2xl font-bold text-red-600">
-                {isClientDocumentLoading
-                  ? "..."
-                  : (clientDocumentStats?.expiredClients ?? 0)}
-              </span>
-            </div>
           </div>
-          {/* Footer */}
-           {/* View Details */}
+
+          {/* View Details */}
           <button
             type="button"
             onClick={() => setShowClientDocumentDetails((prev) => !prev)}
@@ -536,9 +530,6 @@ const completionPercentage = clientDocumentStats.completionPercentage || 0;
               }`}
             />
           </button>
-          </div>
-
-    
         </section>
 
         {/* Expandable Document Details - Outside Summary Card */}
@@ -567,6 +558,51 @@ const completionPercentage = clientDocumentStats.completionPercentage || 0;
 
               {/* Document List */}
               <div className="mt-3 max-h-96 space-y-3 overflow-y-auto pr-1">
+                <div>
+                  {/* Expired Agreement Summary */}
+                  <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <div className="rounded-lg bg-red-100 p-2 text-red-600">
+                          <Clock size={17} />
+                        </div>
+
+                        <div>
+                          <p className="text-xs font-semibold text-red-800">
+                            Agreement Expired Cliets
+                          </p>
+                          <p className="text-[10px] text-red-600">
+                            Clients with expired agreement last date
+                          </p>
+                        </div>
+                      </div>
+
+                      <span className="text-2xl font-bold text-red-600">
+                        {isClientDocumentLoading
+                          ? "..."
+                          : (clientDocumentStats?.expiredClients ?? 0)}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                     setSelectedClientDocument({
+  name: "Agreement Expired Clients",
+  remaining: expiredClientList.length,
+  remainingClients: expiredClientList,
+});
+                      }}
+                      disabled={
+                        isClientDocumentLoading ||
+                        expiredClientList.length === 0
+                      }
+                      className="mt-3 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      View Agreement Expired Clients
+                    </button>
+                  </div>
+                </div>
                 {isClientDocumentLoading ? (
                   <div className="py-6 text-center text-sm text-slate-500">
                     Loading client documents...
@@ -589,7 +625,8 @@ const completionPercentage = clientDocumentStats.completionPercentage || 0;
                     return (
                       <div
                         key={doc.name}
-                        className="rounded-lg border border-slate-100 p-3"
+                        onClick={() => setSelectedClientDocument(doc)}
+                        className="cursor-pointer rounded-lg border border-slate-100 p-3 transition hover:border-blue-300 hover:bg-blue-50/30"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2">
@@ -608,23 +645,38 @@ const completionPercentage = clientDocumentStats.completionPercentage || 0;
                         </div>
 
                         <div className="mt-3 flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1 text-[10px] font-semibold text-green-600">
-                            <CheckCircle2 size={12} />
-                            {doc.submitted} Submitted
-                          </span>
-
-                          <span className="flex items-center gap-1 text-[10px] font-semibold text-rose-600">
+                          <div>
+                            <span className="flex items-center gap-1 text-[10px] font-semibold text-green-600">
+                              <CheckCircle2 size={12} />
+                              {doc.submitted} Submitted
+                            </span>
+                            {/* <span className="flex items-center gap-1 text-[10px] font-semibold text-rose-600">
                             <Clock size={12} />
                             {doc.remaining} Remaining
-                          </span>
+                          </span> */}
+                          </div>
+
+                          <div>
+                            {" "}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedClientDocument(doc);
+                              }}
+                              className="mt-3 w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                            >
+                              View {remaining} Remaining Clients
+                            </button>
+                          </div>
                         </div>
 
-                        <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-slate-100">
+                        {/* <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-slate-100">
                           <div
                             className="h-full rounded-full bg-green-500 transition-all"
                             style={{ width: `${percentage}%` }}
                           />
-                        </div>
+                        </div> */}
 
                         <p className="mt-1 text-right text-[10px] font-medium text-slate-500">
                           {percentage.toFixed(1)}% Submitted
@@ -638,6 +690,11 @@ const completionPercentage = clientDocumentStats.completionPercentage || 0;
           </div>
         </div>
       </div>
+      <ClientDocumentRemainingModal
+        isOpen={Boolean(selectedClientDocument)}
+        onClose={() => setSelectedClientDocument(null)}
+        document={selectedClientDocument}
+      />
 
     </main>
   );

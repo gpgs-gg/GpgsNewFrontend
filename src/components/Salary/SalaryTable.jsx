@@ -110,16 +110,24 @@ const SalaryTable = ({ params = {}, onView }) => {
 
   const [currentPage, setCurrentPage] = useState(1);
 
-  const [selectedMonth, setSelectedMonth] = useState(
-    Number(params?.month) || CURRENT_MONTH,
-  );
-const [selectedDepartment, setSelectedDepartment] = useState(() => {
+ const [selectedMonth, setSelectedMonth] = useState(() => {
+    return (
+      Number(params?.month) ||
+      Number(localStorage.getItem("salary_month")) ||
+      CURRENT_MONTH
+    );
+  });
+  const [selectedDepartment, setSelectedDepartment] = useState(() => {
     return localStorage.getItem("salary_department") || "";
   });
 
-  const [selectedYear, setSelectedYear] = useState(
-    Number(params?.year) || CURRENT_YEAR,
-  );
+  const [selectedYear, setSelectedYear] = useState(() => {
+    return (
+      Number(params?.year) ||
+      Number(localStorage.getItem("salary_year")) ||
+      CURRENT_YEAR
+    );
+  });
   const { canView, canAdd, canEdit, canDelete, canSingleView } =
     useAuthorization();
   const canEditSalary = canEdit("all_salary");
@@ -161,6 +169,24 @@ const [selectedDepartment, setSelectedDepartment] = useState(() => {
     }
   }, [params?.month, params?.year]);
 
+
+  // Persist selected month
+  useEffect(() => {
+    if (selectedMonth) {
+      localStorage.setItem("salary_month", selectedMonth);
+    } else {
+      localStorage.removeItem("salary_month");
+    }
+  }, [selectedMonth]);
+
+  // Persist selected year
+  useEffect(() => {
+    if (selectedYear) {
+      localStorage.setItem("salary_year", selectedYear);
+    } else {
+      localStorage.removeItem("salary_year");
+    }
+  }, [selectedYear]);
   // ==========================================================
   // RESET PAGINATION WHEN MONTH / YEAR CHANGES
   // ==========================================================
@@ -182,7 +208,7 @@ const [selectedDepartment, setSelectedDepartment] = useState(() => {
       limit: ROWS_PER_PAGE,
       department: selectedDepartment,
     }),
-    [params, selectedMonth, selectedYear, currentPage],
+    [params, selectedMonth, selectedYear, currentPage, selectedDepartment],
   );
 
 const { control } = useForm({

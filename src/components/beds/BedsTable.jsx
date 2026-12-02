@@ -194,6 +194,14 @@ if (filters.sortByAlphanumeric) {
 
   const totalPages = apiResponse?.totalPages || 1;
   const totalRecords = apiResponse?.totalRecords || 0;
+  const totalActiveBedCount = apiResponse?.totalActiveBedCount || 0;
+  const rentTotalAmount = apiResponse?.rentTotalAmount || 0;
+  const depositTotalAmount = apiResponse?.depositTotalAmount || 0;
+
+  const formatAmount = (amount) =>
+    Number(amount).toLocaleString("en-IN", {
+      maximumFractionDigits: 2,
+    });
 
   const paginatedData = apiData;
   const [deleteId, setDeleteId] = useState(null);
@@ -296,21 +304,60 @@ if (filters.sortByAlphanumeric) {
       <div className="space-y-5">
         {/* HEADER */}
 
+        {/* HEADER */}
+
         <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 py-2">
           <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold uppercase">Bed Master</h1>
-              <p className="text-sm text-gray-500">Manage all PG Beds</p>
+            <div className="flex gap-6">
+              <div>
+                <h1 className="text-2xl font-bold uppercase">Bed Master</h1>
+                <p className="text-sm text-gray-500">Manage all PG Beds</p>
+              </div>
+              {/* SUMMARY */}
+            
             </div>
 
-            {canAddBed && (
-              <Link to="/bed/create">
-                <button className="theme-btn text-white px-4 py-2 rounded-lg hover:bg-gray-700">
-                  + Add Bed
-                </button>
-              </Link>
-            )}
+            <div>
+              {canAddBed && (
+                <Link to="/bed/create">
+                  <button className="theme-btn text-white px-4 py-2 rounded-lg hover:bg-gray-700">
+                    + Add Bed
+                  </button>
+                </Link>
+              )}
+            </div>
           </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {/* Active Beds */}
+                <div className="rounded-lg border border-gray-200 bg-gray-50 p-2">
+                  <p className="text-xs font-medium text-gray-500">
+                    Total Active Bed Count
+                  </p>
+                  <span className="text-lg font-bold text-gray-800 mt-1">
+                    {totalActiveBedCount.toLocaleString("en-IN")}
+                  </span>
+                </div>
+
+                {/* Total Rent */}
+                <div className="rounded-lg border border-gray-200 bg-gray-50 p-2">
+                  <p className="text-xs font-medium text-gray-500">
+                    Rent Total Amount
+                  </p>
+                  <h2 className="text-lg font-bold text-gray-800 mt-1">
+                    ₹ {formatAmount(rentTotalAmount)}
+                  </h2>
+                </div>
+
+                {/* Total Deposit */}
+                <div className="rounded-lg border border-gray-200 bg-gray-50 p-2">
+                  <p className="text-xs font-medium text-gray-500">
+                    Deposit Total Amount
+                  </p>
+                  <h2 className="text-lg font-bold text-gray-800 mt-1">
+                    ₹ {formatAmount(depositTotalAmount)}
+                  </h2>
+                </div>
+              </div>
         </div>
 
         {/* TABLE */}

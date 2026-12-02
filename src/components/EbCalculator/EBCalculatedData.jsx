@@ -6,6 +6,7 @@ import Pagination from "../common/Pagination";
 import NoDataFound from "../common/NoDataFound";
 import useDebounce from "../hooks/useDebounce";
 import { useEBCalculations } from "./services";
+import TableSkeleton from "../common/TableSkelton";
 
 function EBCalculationData() {
   const [search, setSearch] = useState("");
@@ -245,25 +246,11 @@ function EBCalculationData() {
               {/* ==================================================
                   TABLE BODY
               ================================================== */}
-
-              <tbody>
-
-                {/* =================================================
-                    LOADING
-                ================================================= */}
-
-                {isLoading ? (
-
-                  <tr>
-                    <td
-                      colSpan={9}
-                      className="p-10 text-center text-gray-500"
-                    >
-                      Loading EB Calculations...
-                    </td>
-                  </tr>
-
-                ) : isError ? (
+{isLoading ? (
+                <TableSkeleton rows={10} columns={7} />
+              ) : (
+                <tbody>
+                  {isError ? (
 
                   /* =================================================
                      ERROR
@@ -805,7 +792,7 @@ function EBCalculationData() {
                 )}
 
               </tbody>
-
+              )}
             </table>
 
           </div>
