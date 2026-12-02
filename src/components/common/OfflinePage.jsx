@@ -52,6 +52,9 @@ const OfflinePage = ({ networkStatus = "offline" }) => {
         <h1 className="text-2xl font-bold text-gray-900 mb-3">
           {config.title}
         </h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-3">
+          Please Wait
+        </h1>
 
         <p className="text-sm text-gray-500 leading-6 mb-7">
           {config.description}

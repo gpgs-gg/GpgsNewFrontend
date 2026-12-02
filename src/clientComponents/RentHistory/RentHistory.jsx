@@ -1,17 +1,11 @@
 import { useState, useMemo } from "react";
-import { Eye, Pencil, Filter, Phone, MessageCircle } from "lucide-react";
-import { Link } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { IoIosCall } from "react-icons/io";
-import { FaWhatsapp } from "react-icons/fa";
-// import RentLadgerFiilter from "./RentLadgerFiilter";
-import { useParams } from "react-router-dom";
-import { useRentHistoryForBooking } from "./services";
+import { useBankDetails, useRentHistoryForBooking } from "./services";
 import { IoIosArrowBack } from "react-icons/io";
 import { useAuth } from "../../context/authContext";
 import { formatDate } from "../../utils/dateFormatter";
 import NoDataFound from "../../components/common/NoDataFound";
 import Pagination from "../../components/common/Pagination";
+import { Check, Copy } from "lucide-react";
 
 const RentHistory = () => {
   const { user } = useAuth();
@@ -24,6 +18,7 @@ const RentHistory = () => {
     isError,
     error,
   } = useRentHistoryForBooking(bookingId);
+
 
   const apiData = [...(apiResponse?.data || [])].sort((a, b) => {
     if (a.stayType === "T. Booked" && b.stayType !== "T. Booked") return 1;
@@ -123,6 +118,47 @@ const RentHistory = () => {
     month: "long",
   });
   const currentYear = new Date().getFullYear();
+
+
+
+
+
+
+
+
+  const { data: bankResponse, isLoading: bankLoading } = useBankDetails();
+
+  const bankList = bankResponse?.data || [];
+
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+
+  const clientLocation = property?.propertyLocation?.trim()?.toLowerCase();
+
+  const locationWiseBanks = useMemo(() => {
+    if (!clientLocation) return [];
+
+    return bankList.filter(
+      (bank) =>
+        bank.location?.trim()?.toLowerCase() === clientLocation
+    );
+  }, [bankList, clientLocation]);
+
+  const [copiedField, setCopiedField] = useState("");
+
+  const handleCopy = async (value, field) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+
+      setTimeout(() => {
+        setCopiedField("");
+      }, 1500);
+    } catch (error) {
+      console.error("Copy failed:", error);
+    }
+  };
+
+
   return (
     <>
       <div className="space-y-5">
@@ -139,20 +175,20 @@ const RentHistory = () => {
 
               <div
                 className={`rounded-2xl border px-5 py-3 shadow-sm ${totalCurrentDue < 0
-                    ? "border-green-200 bg-green-50"
-                    : totalCurrentDue > 0
-                      ? "border-red-200 bg-red-50"
-                      : "border-gray-200 bg-gray-50"
+                  ? "border-green-200 bg-green-50"
+                  : totalCurrentDue > 0
+                    ? "border-red-200 bg-red-50"
+                    : "border-gray-200 bg-gray-50"
                   }`}
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p
                       className={`text-sm font-semibold tracking-wide ${totalCurrentDue < 0
-                          ? "text-green-700"
-                          : totalCurrentDue > 0
-                            ? "text-red-600"
-                            : "text-gray-700"
+                        ? "text-green-700"
+                        : totalCurrentDue > 0
+                          ? "text-red-600"
+                          : "text-gray-700"
                         }`}
                     >
                       {totalCurrentDue < 0
@@ -164,10 +200,10 @@ const RentHistory = () => {
 
                     <p
                       className={`mt-1 text-2xl font-bold tracking-tight ${totalCurrentDue < 0
-                          ? "text-green-600"
-                          : totalCurrentDue > 0
-                            ? "text-red-600"
-                            : "text-gray-800"
+                        ? "text-green-600"
+                        : totalCurrentDue > 0
+                          ? "text-red-600"
+                          : "text-gray-800"
                         }`}
                     >
                       ₹{" "}
@@ -184,22 +220,30 @@ const RentHistory = () => {
                           : "Your account is settled."}
                     </p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowPaymentModal(true)}
+                    className="theme-btn"
+                  >
+                    ₹ Pay Now
+                  </button>
                 </div>
+
               </div>
 
               {fnfAmount !== 0 && (
                 <div
                   className={`rounded-xl border p-4 shadow-sm ${fnfAmount < 0
-                      ? "border-red-200 bg-red-50"
-                      : "border-emerald-200 bg-emerald-50"
+                    ? "border-red-200 bg-red-50"
+                    : "border-emerald-200 bg-emerald-50"
                     }`}
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
                       <div
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${fnfAmount < 0
-                            ? "bg-red-100 text-red-600"
-                            : "bg-emerald-100 text-emerald-600"
+                          ? "bg-red-100 text-red-600"
+                          : "bg-emerald-100 text-emerald-600"
                           }`}
                       >
                         <span className="text-xl font-bold">
@@ -243,8 +287,8 @@ const RentHistory = () => {
 
                       <span
                         className={`mt-1 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${fnfAmount < 0
-                            ? "bg-red-100 text-red-700"
-                            : "bg-emerald-100 text-emerald-700"
+                          ? "bg-red-100 text-red-700"
+                          : "bg-emerald-100 text-emerald-700"
                           }`}
                       >
                         {fnfAmount < 0 ? "Receivable" : "Payable"}
@@ -266,6 +310,7 @@ const RentHistory = () => {
                         Payment Summary Till - {currentRent.monthName} {currentRent.year}
                       </h3>
                     </div>
+
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
@@ -450,8 +495,8 @@ const RentHistory = () => {
                       <div
                         key={item._id}
                         className={`rounded-lg border p-3 shadow-sm ${isCurrent
-                            ? "bg-green-50 border-green-200"
-                            : "bg-white border-gray-200"
+                          ? "bg-green-50 border-green-200"
+                          : "bg-white border-gray-200"
                           }`}
                       >
                         {/* Header: Property + Pay Status */}
@@ -478,10 +523,10 @@ const RentHistory = () => {
                         <div className="flex flex-wrap items-center gap-2 mb-3">
                           <span
                             className={`px-2 py-1 text-xs rounded-full font-semibold ${item.stayType === "T. Booked"
-                                ? "bg-orange-100 text-orange-700"
-                                : item.stayType === "P. Booked"
-                                  ? "bg-blue-100 text-blue-700"
-                                  : "bg-gray-100 text-gray-700"
+                              ? "bg-orange-100 text-orange-700"
+                              : item.stayType === "P. Booked"
+                                ? "bg-blue-100 text-blue-700"
+                                : "bg-gray-100 text-gray-700"
                               }`}
                           >
                             {item.stayType === "T. Booked"
@@ -503,10 +548,10 @@ const RentHistory = () => {
                             </div>
                             <div
                               className={`text-sm font-bold ${item.currentDue > 0
-                                  ? "text-red-600"
-                                  : item.currentDue < 0
-                                    ? "text-green-600"
-                                    : "text-gray-700"
+                                ? "text-red-600"
+                                : item.currentDue < 0
+                                  ? "text-green-600"
+                                  : "text-gray-700"
                                 }`}
                             >
                               ₹
@@ -754,13 +799,13 @@ const RentHistory = () => {
                           <td className="p-3">
                             <span
                               className={`px-3 py-1 text-xs rounded-full font-semibold ${item?.clientId?.isBookingCancelled === true ||
-                                  item?.clientId?.isBookingCancelled === "true"
-                                  ? "bg-red-100 text-red-700"
-                                  : item.stayType === "T. Booked"
-                                    ? "bg-orange-100 text-orange-700"
-                                    : item.stayType === "P. Booked"
-                                      ? "bg-blue-100 text-blue-700"
-                                      : "bg-gray-100 text-gray-700"
+                                item?.clientId?.isBookingCancelled === "true"
+                                ? "bg-red-100 text-red-700"
+                                : item.stayType === "T. Booked"
+                                  ? "bg-orange-100 text-orange-700"
+                                  : item.stayType === "P. Booked"
+                                    ? "bg-blue-100 text-blue-700"
+                                    : "bg-gray-100 text-gray-700"
                                 }`}
                             >
                               {item?.clientId?.isBookingCancelled === true ||
@@ -792,10 +837,10 @@ const RentHistory = () => {
                           <td className="p-3">{item.year}</td>
                           <td
                             className={`p-3 font-semibold ${item.currentDue > 0
-                                ? "text-red-600"
-                                : item.currentDue < 0
-                                  ? "text-green-600"
-                                  : "text-gray-700"
+                              ? "text-red-600"
+                              : item.currentDue < 0
+                                ? "text-green-600"
+                                : "text-gray-700"
                               }`}
                           >
                             ₹
@@ -988,6 +1033,220 @@ const RentHistory = () => {
           </div>
         </div>
       </div>
+
+      {showPaymentModal && (
+        <div
+          className="fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-3 sm:p-4"
+          onClick={() => setShowPaymentModal(false)}
+        >
+          <div
+            className="bg-white w-full max-w-lg rounded-2xl shadow-xl max-h-[90vh] overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between p-2 sm:p-5 border-b">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">
+                  Make Payment
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowPaymentModal(false)}
+                className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-xl"
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-4 sm:p-5 overflow-y-auto">
+              {bankLoading ? (
+                <div className="text-center py-10 text-gray-500">
+                  Loading bank details...
+                </div>
+              ) : locationWiseBanks.length > 0 ? (
+                <div className="space-y-4">
+
+                  {/* Payment Instructions */}
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                    <p className="text-xl font-semibold text-amber-800">
+                            ⚠️ Payment Instructions 
+                    </p>
+
+                    <p className="text-md font-bold text-gray-700 mt-2 leading-relaxed">
+                      Please try to make payment through bank transfer instead of UPI
+                      to avoid additional MDR charges.
+                    </p>
+
+
+                  </div>
+
+                  {locationWiseBanks.map((bank) => (
+                    <div
+                      key={bank._id}
+                      className="border border-gray-200 rounded-xl p-4 space-y-3"
+                    >
+                      {/* Bank Name */}
+                      <div>
+                        <h3 className="font-bold text-gray-900">
+                          {bank.bankName}
+                        </h3>
+                      </div>
+
+                      <div className="border-t border-gray-100 pt-3 space-y-3">
+
+                        {/* Account Holder */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-xs text-gray-500">
+                              Account Holder
+                            </p>
+                            <p className="text-sm font-medium text-gray-800 break-all">
+                              {bank.accountHolderName || "-"}
+                            </p>
+                          </div>
+
+                          {bank.accountHolderName && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleCopy(bank.accountHolderName, `${bank._id}-holder`)
+                              }
+                              className="shrink-0 p-2 rounded-lg hover:bg-blue-50"
+                              title="Copy Account Holder"
+                            >
+                              {copiedField === `${bank._id}-holder` ? (
+                                <Check size={18} className="text-green-600" />
+                              ) : (
+                                <Copy size={18} className="text-blue-600" />
+                              )}
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Account Number */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-xs text-gray-500">
+                              Account Number
+                            </p>
+                            <p className="text-sm font-semibold text-gray-800 break-all">
+                              {bank.accountNumber || "-"}
+                            </p>
+                          </div>
+
+                          {bank.accountNumber && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleCopy(bank.accountNumber, `${bank._id}-account`)
+                              }
+                              className="shrink-0 p-2 rounded-lg hover:bg-blue-50"
+                              title="Copy Account Number"
+                            >
+                              {copiedField === `${bank._id}-account` ? (
+                                <Check size={18} className="text-green-600" />
+                              ) : (
+                                <Copy size={18} className="text-blue-600" />
+                              )}
+                            </button>
+                          )}
+                        </div>
+
+                        {/* IFSC */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-xs text-gray-500">
+                              IFSC Code
+                            </p>
+                            <p className="text-sm font-medium text-gray-800">
+                              {bank.ifscCode || "-"}
+                            </p>
+                          </div>
+
+                          {bank.ifscCode && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleCopy(bank.ifscCode, `${bank._id}-ifsc`)
+                              }
+                              className="shrink-0 p-2 rounded-lg hover:bg-blue-50"
+                              title="Copy IFSC"
+                            >
+                              {copiedField === `${bank._id}-ifsc` ? (
+                                <Check size={18} className="text-green-600" />
+                              ) : (
+                                <Copy size={18} className="text-blue-600" />
+                              )}
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Branch */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-xs text-gray-500">
+                              Branch
+                            </p>
+                            <p className="text-sm font-medium text-gray-800 break-all">
+                              {bank.branchName || "-"}
+                            </p>
+                          </div>
+
+
+                        </div>
+
+                        {/* UPI */}
+                        {bank.upiId && (
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-xs text-gray-500">
+                                UPI ID
+                              </p>
+                              <p className="text-sm font-semibold text-gray-800 break-all">
+                                {bank.upiId}
+                              </p>
+                            </div>
+
+
+                          </div>
+                        )}
+
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-10">
+                  <p className="text-4xl mb-3">🏦</p>
+                  <h3 className="font-semibold text-gray-800">
+                    Bank Details Not Available
+                  </h3>
+                  <p className="text-sm text-gray-500 mt-2">
+                    No bank account is available for your location
+                    {property?.location
+                      ? ` (${property.location})`
+                      : ""}.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="border-t p-4">
+              <button
+                type="button"
+                onClick={() => setShowPaymentModal(false)}
+                className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-lg"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* <RentLadgerFiilter
         isOpen={filterOpen}

@@ -15,3 +15,16 @@ export const useRentHistoryForBooking = (bookingId) => {
     enabled: Boolean(bookingId),
   });
 };
+
+
+const getBankDetails = async () => {
+  const response = await apiClient.get("/bank/get-bank-details");
+  return response.data;
+};
+
+export const useBankDetails = () => {
+  return useQuery({
+    queryKey: ["bankDetails"],
+    queryFn: getBankDetails,
+  });
+};

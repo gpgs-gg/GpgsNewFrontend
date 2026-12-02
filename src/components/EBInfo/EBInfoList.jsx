@@ -517,7 +517,7 @@ const DEFAULT_EB_FILTERS = {
                         </thead>
                         {isLoading ? (
 
-                            <TableSkeleton />
+                          <TableSkeleton rows={13} columns={13} />
 
                         ) : (
                             <tbody>
