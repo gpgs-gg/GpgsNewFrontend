@@ -465,6 +465,8 @@ const PropertyCreateEdit = () => {
                 </div>
               )}
             />
+
+            
             {/*  bed count  */}
             <div className="form-group">
               <input

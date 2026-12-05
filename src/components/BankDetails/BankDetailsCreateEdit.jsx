@@ -255,9 +255,9 @@ const BankDetailsCreateEdit = ({ editingData, onSuccess, onCancel }) => {
             <option value="Nerul East">Nerul East</option>
             <option value="Nerul West">Nerul West</option>
             <option value="CBD Belapur">CBD Belapur</option>
-            <option value="Koper Khairane">Koper Khairane</option>
+            <option value="Koper Khairane">Kopar Khairane</option>
             <option value="Ghansoli">Ghansoli</option>
-          </select>
+          </select>   
         </div>
       </div>
 

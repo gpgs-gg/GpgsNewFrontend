@@ -1145,20 +1145,18 @@ Description: ${description || ""}`;
         <div className="form-group">
           <textarea
             rows={5}
-            {...register("hindiDescription", {
-              required: "Hindi Description is required",
-            })}
+            {...register("hindiDescription")}
             className="form-input"
             placeholder=" "
           />
 
-          {errors.hindiDescription && (
+          {/* {errors.hindiDescription && (
             <p className="text-red-500 text-sm mt-1">
               {errors.hindiDescription.message}
             </p>
-          )}
+          )} */}
 
-          <label className="form-label required-label">
+          <label className="form-label ">
             Hindi Description (हिंदी विवरण)
           </label>
         </div>

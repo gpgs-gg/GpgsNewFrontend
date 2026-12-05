@@ -376,9 +376,30 @@ export const useVerifyOtp = () => {
    GET CURRENT USER
 ========================================================= */
 
+// const getCurrentUser = async () => {
+//   const response = await apiClient.get("/auth/me");
+
+//   return response.data;
+// };
+
+// export const useCurrentUser = () => {
+//   return useQuery({
+//     queryKey: ["currentUser"],
+//     queryFn: getCurrentUser,
+//     retry: false,
+
+//     staleTime: 5 * 60 * 1000,
+//     gcTime: 5 * 60 * 1000,
+
+//     refetchOnWindowFocus: false,
+//     refetchOnMount: false,
+//     refetchOnReconnect: false,
+//   });
+// };
+
+
 const getCurrentUser = async () => {
   const response = await apiClient.get("/auth/me");
-
   return response.data;
 };
 
@@ -386,16 +407,19 @@ export const useCurrentUser = () => {
   return useQuery({
     queryKey: ["currentUser"],
     queryFn: getCurrentUser,
-    retry: false,
+
+    retry: 2,
+    retryDelay: 1000,
 
     staleTime: 5 * 60 * 1000,
-    gcTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
 
     refetchOnWindowFocus: false,
     refetchOnMount: false,
-    refetchOnReconnect: false,
+    refetchOnReconnect: true,
   });
 };
+
 /* =========================================================
    EXPORT API CLIENT
 ========================================================= */

@@ -723,7 +723,7 @@ const hasActiveFilters = useMemo(() => {
                                 {item.latestRentHistory?.year}
                               </td>
                               {/*  Rent Date */}
-                              <td className="p-3 text-center">Rent Date</td>
+                              <td className="p-3 text-center">{item.rentDate ?? 1}</td>
                               {/* Rent Start Date */}
                               <td className="p-3">
                                 {item.clientDoj

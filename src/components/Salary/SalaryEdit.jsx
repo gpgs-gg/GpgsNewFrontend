@@ -154,6 +154,98 @@ const SalaryEdit = () => {
       .map((item) => Number(item.amount).toLocaleString("en-IN"))
       .join(" + ");
   };
+
+
+
+
+
+const formatWorkLogMessage = (message = "") => {
+  const formatAmount = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
+
+  // 1. ADJUSTMENT DETAILS
+  message = message.replace(
+    /Adjustment Details (Special Perks|Deductions) changed from "(\[.*?\])" to "(\[.*?\])"/g,
+    (match, type, oldValue, newValue) => {
+      try {
+        const oldItems = JSON.parse(oldValue);
+        const newItems = JSON.parse(newValue);
+
+        const addedItems = newItems.slice(oldItems.length);
+
+        const addedAmount = addedItems.reduce(
+          (sum, item) => sum + (Number(item.amount) || 0),
+          0,
+        );
+
+        const totalAmount = newItems.reduce(
+          (sum, item) => sum + (Number(item.amount) || 0),
+          0,
+        );
+
+        if (addedItems.length > 0) {
+          return `${type} Added: ${formatAmount(addedAmount)} (Total: ${formatAmount(totalAmount)})`;
+        }
+
+        return `${type} Updated (Total: ${formatAmount(totalAmount)})`;
+      } catch (error) {
+        return match;
+      }
+    },
+  );
+
+  // 2. ADVANCE AMOUNT DETAILS
+  message = message.replace(
+    /Paid Amount Details Advance Amount changed from "(\[.*?\])" to "(\[.*?\])"/g,
+    (match, oldValue, newValue) => {
+      try {
+        const oldItems = JSON.parse(oldValue);
+        const newItems = JSON.parse(newValue);
+
+        const addedItems = newItems.slice(oldItems.length);
+
+        const addedAmount = addedItems.reduce(
+          (sum, item) => sum + (Number(item.amount) || 0),
+          0,
+        );
+
+        const totalAmount = newItems.reduce(
+          (sum, item) => sum + (Number(item.amount) || 0),
+          0,
+        );
+
+        if (addedItems.length > 0) {
+          return `Advance Amount Added: ${formatAmount(addedAmount)} (Total: ${formatAmount(totalAmount)})`;
+        }
+
+        return `Advance Amount Updated (Total: ${formatAmount(totalAmount)})`;
+      } catch (error) {
+        return match;
+      }
+    },
+  );
+
+  // 3. DEDUCTED PAID AMOUNT DETAILS
+  message = message.replace(
+    /Paid Amount Details Deducted Amount Amount changed from "(\d+(?:\.\d+)?)" to "(\d+(?:\.\d+)?)"/g,
+    (match, oldValue, newValue) => {
+      const oldAmount = Number(oldValue) || 0;
+      const newAmount = Number(newValue) || 0;
+      const difference = newAmount - oldAmount;
+
+      if (difference > 0) {
+        return `Deducted Amount Added: ${formatAmount(difference)} (Total: ${formatAmount(newAmount)})`;
+      }
+
+      return `Deducted Amount Updated: ${formatAmount(newAmount)} (Total: ${formatAmount(newAmount)})`;
+    },
+  );
+
+  return message;
+};
+
+
+
+
   const previousSpecialPerks = formatAdjustmentHistory(
     formValues.adjustmentDetails?.specialPerks,
   );
@@ -343,6 +435,8 @@ const SalaryEdit = () => {
       },
 
       previousDue: Number(formData.previousDue) || 0,
+
+      
 
       comments: formData.comments?.trim() || "",
 
@@ -617,20 +711,14 @@ const SalaryEdit = () => {
               />
               <label className="form-label">Current Due ₹</label>
             </div>
-            {/* PREVIOUS DUE - READ ONLY */}
+            {/* PREVIOUS DUE - EDITABLE */}
             <div className="form-group">
               <input
-                type="text"
-                value={`₹ ${Number(salary?.previousDue ?? 0).toLocaleString(
-                  "en-IN",
-                  {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  },
-                )}`}
-                readOnly
+                type="number"
+                step="0.01"
+                {...register("previousDue")}
                 placeholder=" "
-                className="form-input !bg-gray-100 cursor-not-allowed"
+                className="form-input"
               />
               <label className="form-label">Previous Due ₹</label>
             </div>
@@ -841,10 +929,8 @@ const SalaryEdit = () => {
 
               {/* Previous advance history */}
               {formValues.paidAmountDetails?.advanceAmount?.length > 0 ? (
-                <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3">
-                  <p className="text-xs font-medium text-gray-500 mb-2">
-                    Previous Advances
-                  </p>
+                <div >
+                  
 
                   <div className="space-y-2">
                     {formValues.paidAmountDetails?.advanceAmount?.length >
@@ -965,7 +1051,7 @@ const SalaryEdit = () => {
             </div>
           </div>
         </div>
-  
+
         {/* ============================================================
     WORK LOG
 ============================================================ */}
@@ -985,28 +1071,63 @@ const SalaryEdit = () => {
             </div>
             {/* ====================== WORK LOG HISTORY ====================== */}
 
-            <div className="border rounded-lg h-[350px] bg-gray-50 p-4  flex flex-col">
-              <h3 className="font-semibold text-lg mb-3">Work Log History</h3>
+            {/* WORK LOG HISTORY */}
 
-              <div className="flex-1 overflow-y-auto pr-2">
+            <div className="border rounded-xl bg-white p-5 flex flex-col h-[420px] shadow-sm">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="font-semibold text-lg text-gray-800">
+                    Work Log History
+                  </h3>
+
+                  <p className="text-xs text-gray-500 mt-1">
+                    Salary activity and changes
+                  </p>
+                </div>
+
+                <span className="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">
+                  {workLogs.length} Activities
+                </span>
+              </div>
+
+              <div className="flex-1 overflow-y-auto space-y-3 pr-2">
                 {workLogs.length > 0 ? (
-                  [...workLogs].reverse().map((log) => (
-                    <div
-                      key={log._id}
-                      className="border-b border-gray-200 py-3 last:border-b-0"
-                    >
-                      <div className="flex items-center justify-between gap-3 mb-1">
-                        <small className="text-gray-500">
-                          {log.createdBy || "System"} •{" "}
-                          {formatDateAndTime(log.createdAt)}
-                        </small>
-                      </div>
+                  [...workLogs].reverse().map((log) => {
+                    const isManual =
+                      !log.message?.includes("→") &&
+                      !log.message?.includes(" changed from ");
 
-                      <p className="text-sm text-gray-700 whitespace-pre-line break-words">
-                        {log.message}
-                      </p>
-                    </div>
-                  ))
+                    return (
+                      <div
+                        key={log._id}
+                        className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-blue-500" />
+
+                            <span className="text-sm font-semibold text-gray-700">
+                              {log.createdBy || "System"}
+                            </span>
+                          </div>
+
+                          <span className="text-xs text-gray-400">
+                            {formatDateAndTime(log.createdAt)}
+                          </span>
+                        </div>
+
+                        <p className="text-sm text-gray-700 whitespace-pre-line break-words leading-6">
+                          {formatWorkLogMessage(log.message)}
+                        </p>
+
+                        {isManual && (
+                          <span className="inline-block mt-2 text-[10px] bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                            Activity Note
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })
                 ) : (
                   <p className="text-gray-400 text-center mt-10">
                     No Work Logs Available

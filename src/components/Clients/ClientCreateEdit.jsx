@@ -122,6 +122,7 @@ const ClientCreateEdit = () => {
             callingNo: ClientData.callingNo,
             clientDoj: ClientData.clientDoj,
             ebDoj: ClientData.ebDoj,
+            rentDate: ClientData.rentDate,
             monthlyRent: ClientData.monthlyRent,
             depositAmount: ClientData.depositAmount,
             emailId: ClientData.emailId,
@@ -567,12 +568,6 @@ const ClientCreateEdit = () => {
                                         styles={selectStyles}
                                     />
 
-                                    {!canCancelBooking && (
-                                        <small className="text-red-500">
-                                            Booking can only be cancelled when Client DOJ is today or
-                                            in the future.
-                                        </small>
-                                    )}
                                 </div>
                             )}
                         />
@@ -618,6 +613,18 @@ const ClientCreateEdit = () => {
                                 </div>
                             )}
                         />
+                          <div className="form-group">
+                            <input
+                                {...register("rentDate")}
+                                placeholder=" "
+                                // disabled
+                                type="text"
+                                className="form-input"
+                            />
+                            <label className="form-label required-label">
+                               Rent Date{" "}
+                            </label>
+                        </div>
                         {/* <div className="form-group">
                             <input
                                 {...register("monthlyRent")}
@@ -634,6 +641,11 @@ const ClientCreateEdit = () => {
                             />
                             <label className="form-label required-label">Deposit</label>
                         </div> */}
+                             {!canCancelBooking && (
+                                        <small className="col-span-4 text-end text-red-500">
+                                            Booking can only be cancelled when Client DOJ is today or in the future.
+                                        </small>
+                                    )}
                     </div>
                 </div>
                 <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
