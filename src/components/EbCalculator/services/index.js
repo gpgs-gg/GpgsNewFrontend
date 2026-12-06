@@ -169,7 +169,7 @@ export const useEBCalculations = ({
         search,
       }),
 
-    placeholderData: keepPreviousData,
+    // placeholderData: keepPreviousData,
 
     staleTime: 5 * 60 * 1000,
   });

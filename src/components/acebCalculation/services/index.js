@@ -40,7 +40,7 @@ export const useACEBAreaData = ({
         filters,
       }),
     enabled,
-    placeholderData: (previousData) => previousData,
+    // placeholderData: (previousData) => previousData,
   });
 };
 // ================= Get Single Property =================

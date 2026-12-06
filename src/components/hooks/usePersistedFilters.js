@@ -10,10 +10,10 @@ const getInitialFilters = (storageKey, defaultFilters) => {
 
     const parsed = JSON.parse(stored);
 
-    return {
-      ...defaultFilters,
-      ...parsed,
-    };
+  return Object.keys(defaultFilters).reduce((acc, key) => {
+    acc[key] = parsed[key] ?? defaultFilters[key];
+    return acc;
+  }, {});
   } catch (error) {
     console.error(`Failed to load filters: ${storageKey}`, error);
 

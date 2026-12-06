@@ -10,7 +10,7 @@ import Pagination from "../common/Pagination";
 import { Controller, useForm } from "react-hook-form";
 import { selectStyles } from "../../utils/selectStyles";
 import Select from "react-select"
-
+import { useBatchOptions } from "../../components/Options/services";
 // ============================================================
 // CONSTANTS
 // ============================================================
@@ -148,6 +148,10 @@ const SalaryTable = ({ params = {}, onView }) => {
     return Array.from({ length: daysInSelectedMonth }, (_, index) => index + 1);
   }, [daysInSelectedMonth]);
 
+  const { data: options = {} } = useBatchOptions([
+    "department",
+   
+  ]);
 // ==========================================================
   // SYNC URL / PARAMS
   // ==========================================================
@@ -297,8 +301,18 @@ const { control } = useForm({
   };
 
 
+const departments = useMemo(
+  () =>
+    (options?.department || [])
+      .filter((option) => option?.value)
+      .map((option) => ({
+        label: option.value,
+        value: option.value,
+      })),
+  [options?.department],
+);
 
-  const departments = useMemo(
+  const departmentsss = useMemo(
     () =>
       ["Account", "Maintenance", "IT", "Housekeeping", "Admin"].map(
         (department) => ({
@@ -308,6 +322,8 @@ const { control } = useForm({
       ),
     []
   );
+  console.log("departmentsss", departmentsss);
+  console.log("departments", departments);
   // ==========================================================
   // UI
   // ==========================================================
@@ -329,7 +345,7 @@ const { control } = useForm({
           </div>
 
           <div className="grid grid-cols-2 gap-5">
-         <Controller
+            <Controller
               name="department"
               control={control}
               render={({ field }) => (
@@ -388,11 +404,7 @@ const { control } = useForm({
                 className="custom-datepicker h-10"
               />
             </div>
-
-
           </div>
-
-
         </div>
       </div>
       {/* =====================================================
@@ -473,9 +485,6 @@ const { control } = useForm({
                   Total Payable Salary
                 </th>
 
-                <th className="sticky top-0 z-30 bg-[#111827] px-3 py-2 text-left  font-bold whitespace-nowrap">
-                  Paid Amount
-                </th>
                 {/* previous due  */}
                 <th className="sticky top-0 z-30 bg-[#111827] px-3 py-2 text-left  font-bold whitespace-nowrap">
                   Previous Due
@@ -485,8 +494,11 @@ const { control } = useForm({
                   Current Due
                 </th>
                 <th className="sticky top-0 z-30 bg-[#111827] px-3 py-2 text-left  font-bold whitespace-nowrap">
-                  Comments
+                  Paid Amount
                 </th>
+                {/* <th className="sticky top-0 z-30 bg-[#111827] px-3 py-2 text-left  font-bold whitespace-nowrap">
+                  Comments
+                </th> */}
 
                 {showActions && (
                   <th className="sticky top-0 right-0 z-50 w-[80px] min-w-[80px] max-w-[80px] bg-[#111827] border-l border-gray-600 px-3 py-2 text-center font-bold whitespace-nowrap">
@@ -648,13 +660,6 @@ const { control } = useForm({
                           <td className="px-3 py-1.5 whitespace-nowrap  text-center font-bold text-gray-800">
                             {formatCurrency(salary.payableSalary)}
                           </td>
-                          {/* =================================================
-                          PAID
-                      ================================================= */}
-
-                          <td className="px-3 py-1.5 whitespace-nowrap font-semibold text-green-700">
-                            {formatCurrency(salary.paidAmount)}
-                          </td>
 
                           {/* =================================================
                           PREVIOUS DUE
@@ -671,19 +676,25 @@ const { control } = useForm({
                           <td className="p-3 whitespace-nowrap font-semibold text-red-600">
                             {formatCurrency(salary.currentDue)}
                           </td>
+                          {/* =================================================
+                          PAID
+                      ================================================= */}
 
+                          <td className="px-3 py-1.5 whitespace-nowrap font-semibold text-green-700">
+                            {formatCurrency(salary.paidAmount)}
+                          </td>
                           {/* =================================================
                           COMMENTS
                       ================================================= */}
 
-                          <td className="px-3 py-1.5 whitespace-nowrap max-w-[180px]">
+                          {/* <td className="px-3 py-1.5 whitespace-nowrap max-w-[180px]">
                             <div
                               className="truncate text-gray-600"
                               title={salary.comments || ""}
                             >
                               {salary.comments || "-"}
                             </div>
-                          </td>
+                          </td> */}
                           {/* =================================================
                           ACTIONS
                       ================================================= */}

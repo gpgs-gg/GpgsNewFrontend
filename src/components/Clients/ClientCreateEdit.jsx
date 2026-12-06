@@ -203,6 +203,33 @@ const ClientCreateEdit = () => {
     };
 
     const onSubmit = (data) => {
+
+
+     const hasAgreementFiles =
+        agreementFiles.length > 0 || existingAgreementFiles.length > 0;
+
+    if (hasAgreementFiles) {
+        if (!data.agreementStartDate || !data.agreementLastDate) {
+            toast.error(
+                "Agreement Start Date and Agreement Last Date are required."
+            );
+            return;
+        }
+
+        const startDate = new Date(data.agreementStartDate);
+        const lastDate = new Date(data.agreementLastDate);
+
+        startDate.setHours(0, 0, 0, 0);
+        lastDate.setHours(0, 0, 0, 0);
+
+        if (lastDate < startDate) {
+            toast.error(
+                "Agreement Last Date cannot be before Agreement Start Date."
+            );
+            return;
+        }
+    }
+
         const formData = new FormData();
         buildFormData(formData, data);
         formData.append("createdByName", userName);
@@ -864,6 +891,7 @@ const ClientCreateEdit = () => {
                                 }
                             />
                         </div>
+
                         <Controller
                             name="agreementStartDate"
                             control={control}
@@ -885,6 +913,7 @@ const ClientCreateEdit = () => {
                                 </div>
                             )}
                         />{" "}
+
                         <Controller
                             name="agreementLastDate"
                             control={control}
@@ -906,6 +935,7 @@ const ClientCreateEdit = () => {
                                 </div>
                             )}
                         />
+
                         <div className="form-group">
                             <input
                                 type="file"
@@ -941,6 +971,7 @@ const ClientCreateEdit = () => {
                                 }
                             />
                         </div>
+
                         <div className="form-group">
                             <input
                                 type="file"

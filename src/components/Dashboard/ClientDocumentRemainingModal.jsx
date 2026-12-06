@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import { X, Search, Users, UserRound } from "lucide-react";
 
 const ClientDocumentRemainingModal = ({ isOpen, onClose, document }) => {
-const [search, setSearch] = useState("");
+  const [search, setSearch] = useState("");
 
-useEffect(() => {
-  if (isOpen) {
-    setSearch("");
-  }
-}, [isOpen, document]);
+  useEffect(() => {
+    if (isOpen) {
+      setSearch("");
+    }
+  }, [isOpen, document]);
 
   const remainingClients = Array.isArray(document?.remainingClients)
     ? document.remainingClients
@@ -22,8 +22,12 @@ useEffect(() => {
     return remainingClients.filter((client) => {
       const name = String(client.clientName || "").toLowerCase();
       const code = String(client.callingNo || "").toLowerCase();
-
-      return name.includes(searchValue) || code.includes(searchValue);
+      const propertyCode = String(client.propertyCode || "").toLowerCase();
+      return (
+        name.includes(searchValue) ||
+        code.includes(searchValue) ||
+        propertyCode.includes(searchValue)
+      );
     });
   }, [remainingClients, search]);
 
@@ -105,14 +109,21 @@ useEffect(() => {
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-600">
                       {client.clientName?.charAt(0)?.toUpperCase() || "C"}
                     </div>
-
                     <div className="min-w-0">
                       <p className="break-words text-sm font-semibold text-slate-800">
                         {client.clientName || "Unnamed Client"}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        Mobile No.: {client.callingNo || "—"}
-                      </p>
+
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                        <span>
+                          Property Code:{" "}
+                          <span className="font-semibold text-slate-700">
+                            {client.propertyCode || "—"}
+                          </span>
+                        </span>
+
+                        <span>Mobile No.: {client.callingNo || "—"}</span>
+                      </div>
                     </div>
                   </div>
 

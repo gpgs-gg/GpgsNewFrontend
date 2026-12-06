@@ -55,7 +55,7 @@ export const useElectricityBillData = ({
                 filters,
             }),
         enabled: enabled && !!billingMonth,
-        placeholderData: (previousData) => previousData,
+        // placeholderData: (previousData) => previousData,
     });
 };
 

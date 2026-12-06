@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { formatDateAndTime } from "../../utils/dateFormatter";
 import { useEmployeeSalary, useUpdateSalary } from "./services/index";
+
 import { useAuth } from "../../context/authContext";
 const SalaryEdit = () => {
   const navigate = useNavigate();
@@ -155,96 +156,90 @@ const SalaryEdit = () => {
       .join(" + ");
   };
 
+  const formatWorkLogMessage = (message = "") => {
+    const formatAmount = (amount) =>
+      `₹${Number(amount).toLocaleString("en-IN")}`;
 
+    // 1. ADJUSTMENT DETAILS
+    message = message.replace(
+      /Adjustment Details (Special Perks|Deductions) changed from "(\[.*?\])" to "(\[.*?\])"/g,
+      (match, type, oldValue, newValue) => {
+        try {
+          const oldItems = JSON.parse(oldValue);
+          const newItems = JSON.parse(newValue);
 
+          const addedItems = newItems.slice(oldItems.length);
 
+          const addedAmount = addedItems.reduce(
+            (sum, item) => sum + (Number(item.amount) || 0),
+            0,
+          );
 
-const formatWorkLogMessage = (message = "") => {
-  const formatAmount = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
+          const totalAmount = newItems.reduce(
+            (sum, item) => sum + (Number(item.amount) || 0),
+            0,
+          );
 
-  // 1. ADJUSTMENT DETAILS
-  message = message.replace(
-    /Adjustment Details (Special Perks|Deductions) changed from "(\[.*?\])" to "(\[.*?\])"/g,
-    (match, type, oldValue, newValue) => {
-      try {
-        const oldItems = JSON.parse(oldValue);
-        const newItems = JSON.parse(newValue);
+          if (addedItems.length > 0) {
+            return `${type} Added: ${formatAmount(addedAmount)} (Total: ${formatAmount(totalAmount)})`;
+          }
 
-        const addedItems = newItems.slice(oldItems.length);
+          return `${type} Updated (Total: ${formatAmount(totalAmount)})`;
+        } catch (error) {
+          return match;
+        }
+      },
+    );
 
-        const addedAmount = addedItems.reduce(
-          (sum, item) => sum + (Number(item.amount) || 0),
-          0,
-        );
+    // 2. ADVANCE AMOUNT DETAILS
+    message = message.replace(
+      /Paid Amount Details Advance Amount changed from "(\[.*?\])" to "(\[.*?\])"/g,
+      (match, oldValue, newValue) => {
+        try {
+          const oldItems = JSON.parse(oldValue);
+          const newItems = JSON.parse(newValue);
 
-        const totalAmount = newItems.reduce(
-          (sum, item) => sum + (Number(item.amount) || 0),
-          0,
-        );
+          const addedItems = newItems.slice(oldItems.length);
 
-        if (addedItems.length > 0) {
-          return `${type} Added: ${formatAmount(addedAmount)} (Total: ${formatAmount(totalAmount)})`;
+          const addedAmount = addedItems.reduce(
+            (sum, item) => sum + (Number(item.amount) || 0),
+            0,
+          );
+
+          const totalAmount = newItems.reduce(
+            (sum, item) => sum + (Number(item.amount) || 0),
+            0,
+          );
+
+          if (addedItems.length > 0) {
+            return `Paid Amount Added: ${formatAmount(addedAmount)} (Total: ${formatAmount(totalAmount)})`;
+          }
+
+          return `Paid Amount Updated (Total: ${formatAmount(totalAmount)})`;
+        } catch (error) {
+          return match;
+        }
+      },
+    );
+
+    // 3. DEDUCTED PAID AMOUNT DETAILS
+    message = message.replace(
+      /Paid Amount Details Deducted Amount Amount changed from "(\d+(?:\.\d+)?)" to "(\d+(?:\.\d+)?)"/g,
+      (match, oldValue, newValue) => {
+        const oldAmount = Number(oldValue) || 0;
+        const newAmount = Number(newValue) || 0;
+        const difference = newAmount - oldAmount;
+
+        if (difference > 0) {
+          return `Deducted Amount Added: ${formatAmount(difference)} (Total: ${formatAmount(newAmount)})`;
         }
 
-        return `${type} Updated (Total: ${formatAmount(totalAmount)})`;
-      } catch (error) {
-        return match;
-      }
-    },
-  );
+        return `Deducted Amount Updated: ${formatAmount(newAmount)} (Total: ${formatAmount(newAmount)})`;
+      },
+    );
 
-  // 2. ADVANCE AMOUNT DETAILS
-  message = message.replace(
-    /Paid Amount Details Advance Amount changed from "(\[.*?\])" to "(\[.*?\])"/g,
-    (match, oldValue, newValue) => {
-      try {
-        const oldItems = JSON.parse(oldValue);
-        const newItems = JSON.parse(newValue);
-
-        const addedItems = newItems.slice(oldItems.length);
-
-        const addedAmount = addedItems.reduce(
-          (sum, item) => sum + (Number(item.amount) || 0),
-          0,
-        );
-
-        const totalAmount = newItems.reduce(
-          (sum, item) => sum + (Number(item.amount) || 0),
-          0,
-        );
-
-        if (addedItems.length > 0) {
-          return `Advance Amount Added: ${formatAmount(addedAmount)} (Total: ${formatAmount(totalAmount)})`;
-        }
-
-        return `Advance Amount Updated (Total: ${formatAmount(totalAmount)})`;
-      } catch (error) {
-        return match;
-      }
-    },
-  );
-
-  // 3. DEDUCTED PAID AMOUNT DETAILS
-  message = message.replace(
-    /Paid Amount Details Deducted Amount Amount changed from "(\d+(?:\.\d+)?)" to "(\d+(?:\.\d+)?)"/g,
-    (match, oldValue, newValue) => {
-      const oldAmount = Number(oldValue) || 0;
-      const newAmount = Number(newValue) || 0;
-      const difference = newAmount - oldAmount;
-
-      if (difference > 0) {
-        return `Deducted Amount Added: ${formatAmount(difference)} (Total: ${formatAmount(newAmount)})`;
-      }
-
-      return `Deducted Amount Updated: ${formatAmount(newAmount)} (Total: ${formatAmount(newAmount)})`;
-    },
-  );
-
-  return message;
-};
-
-
-
+    return message;
+  };
 
   const previousSpecialPerks = formatAdjustmentHistory(
     formValues.adjustmentDetails?.specialPerks,
@@ -435,8 +430,6 @@ const formatWorkLogMessage = (message = "") => {
       },
 
       previousDue: Number(formData.previousDue) || 0,
-
-      
 
       comments: formData.comments?.trim() || "",
 
@@ -734,267 +727,273 @@ const formatWorkLogMessage = (message = "") => {
           {/* ============================================================
     ADJUSTMENT AMOUNT DETAILS
 ============================================================ */}
+          <div>
+            <div className="w-full bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-xl font-semibold text-gray-800">
+                    Adjustment Amount Details
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Add perks or deductions to this salary
+                  </p>
+                </div>
 
-          <div className="w-full bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center justify-between mb-6">
+                {netAdjustment !== 0 && (
+                  <div
+                    className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${
+                      netAdjustment > 0
+                        ? "bg-green-50 text-green-700"
+                        : "bg-red-50 text-red-700"
+                    }`}
+                  >
+                    {netAdjustment > 0 ? "+" : "-"} ₹
+                    {Math.abs(netAdjustment).toLocaleString("en-IN")}
+                  </div>
+                )}
+              </div>
+
+              {/* SPECIAL PERK */}
+              <div className="mb-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold text-gray-700">
+                    Special Perk
+                  </h3>
+
+                  {totalSpecialPerks > 0 && (
+                    <span className="text-xs font-medium text-green-600">
+                      Total: ₹ {totalSpecialPerks.toLocaleString("en-IN")}
+                    </span>
+                  )}
+                </div>
+
+                {/* Previous perks */}
+                {formValues.adjustmentDetails?.specialPerks?.length > 0 && (
+                  <div className="mb-4 rounded-lg border border-green-100 bg-green-50/60 px-4 py-3">
+                    <div className="flex items-center justify-between gap-4">
+                      <p className="text-xs font-medium text-gray-500 whitespace-nowrap">
+                        Previous Perks
+                      </p>
+
+                      <p className="text-sm font-semibold text-green-700 text-right">
+                        {formValues.adjustmentDetails?.specialPerks
+                          .map(
+                            (item) =>
+                              `₹ ${Number(item.amount || 0).toLocaleString("en-IN")}`,
+                          )
+                          .join(" + ")}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* New perk */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="form-group">
+                    <input
+                      type="text"
+                      {...register("adjustmentDetails.newSpecialPerk.amount")}
+                      min="0"
+                      step="0.01"
+                      placeholder=" "
+                      className="form-input"
+                    />
+                    <label className="form-label">New Perk ₹</label>
+                  </div>
+
+                  <div className="form-group">
+                    <input
+                      type="text"
+                      {...register("adjustmentDetails.newSpecialPerk.comments")}
+                      placeholder=" "
+                      className="form-input"
+                    />
+
+                    <label className="form-label">Comments</label>
+                  </div>
+                </div>
+              </div>
+
+              {/* DIVIDER */}
+              <div className="border-t border-gray-100 my-1" />
+
+              {/* DEDUCTION */}
               <div>
-                <h2 className="text-xl font-semibold text-gray-800">
-                  Adjustment Amount Details
-                </h2>
-                <p className="text-xs text-gray-500 mt-1">
-                  Add perks or deductions to this salary
-                </p>
-              </div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold text-gray-700">
+                    Deducted Amount
+                  </h3>
 
-              {netAdjustment !== 0 && (
-                <div
-                  className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${
-                    netAdjustment > 0
-                      ? "bg-green-50 text-green-700"
-                      : "bg-red-50 text-red-700"
-                  }`}
-                >
-                  {netAdjustment > 0 ? "+" : "-"} ₹
-                  {Math.abs(netAdjustment).toLocaleString("en-IN")}
+                  {totalDeductions > 0 && (
+                    <span className="text-xs font-medium text-red-600">
+                      Total: ₹ {totalDeductions.toLocaleString("en-IN")}
+                    </span>
+                  )}
                 </div>
-              )}
-            </div>
 
-            {/* SPECIAL PERK */}
-            <div className="mb-7">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-gray-700">
-                  Special Perk
-                </h3>
+                {/* Previous deductions */}
+                {formValues.adjustmentDetails?.deductions?.length > 0 && (
+                  <div className="mb-4 rounded-lg border border-red-100 bg-red-50/60 px-4 py-3">
+                    <div className="flex items-center justify-between gap-4">
+                      <p className="text-xs font-medium text-gray-500 whitespace-nowrap">
+                        Previous Deductions
+                      </p>
 
-                {totalSpecialPerks > 0 && (
-                  <span className="text-xs font-medium text-green-600">
-                    Total: ₹ {totalSpecialPerks.toLocaleString("en-IN")}
-                  </span>
-                )}
-              </div>
-
-              {/* Previous perks */}
-              {formValues.adjustmentDetails?.specialPerks?.length > 0 && (
-                <div className="mb-4 rounded-lg border border-green-100 bg-green-50/60 px-4 py-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="text-xs font-medium text-gray-500 whitespace-nowrap">
-                      Previous Perks
-                    </p>
-
-                    <p className="text-sm font-semibold text-green-700 text-right">
-                      {formValues.adjustmentDetails?.specialPerks
-                        .map(
-                          (item) =>
-                            `₹ ${Number(item.amount || 0).toLocaleString("en-IN")}`,
-                        )
-                        .join(" + ")}
-                    </p>
+                      <p className="text-sm font-semibold text-red-700 text-right">
+                        {formValues.adjustmentDetails?.deductions
+                          .map(
+                            (item) =>
+                              `₹ ${Number(item.amount || 0).toLocaleString("en-IN")}`,
+                          )
+                          .join(" + ")}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* New perk */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="form-group">
-                  <input
-                    type="text"
-                    {...register("adjustmentDetails.newSpecialPerk.amount")}
-                    min="0"
-                    step="0.01"
-                    placeholder=" "
-                    className="form-input"
-                  />
-                  <label className="form-label">New Perk ₹</label>
-                </div>
+                {/* New deduction */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="form-group">
+                    <input
+                      type="text"
+                      {...register("adjustmentDetails.newDeduction.amount")}
+                      min="0"
+                      step="0.01"
+                      placeholder=" "
+                      className="form-input"
+                    />
+                    <label className="form-label">New Deduction ₹</label>
+                  </div>
 
-                <div className="form-group">
-                  <input
-                    type="text"
-                    {...register("adjustmentDetails.newSpecialPerk.comments")}
-                    placeholder=" "
-                    className="form-input"
-                  />
-
-                  <label className="form-label">Comments</label>
+                  <div className="form-group">
+                    <input
+                      type="text"
+                      {...register("adjustmentDetails.newDeduction.comments")}
+                      placeholder=" "
+                      className="form-input"
+                    />
+                    <label className="form-label">Comments</label>
+                  </div>
                 </div>
               </div>
             </div>
-
-            {/* DIVIDER */}
-            <div className="border-t border-gray-100 my-6" />
-
-            {/* DEDUCTION */}
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-gray-700">
-                  Deducted Amount
-                </h3>
-
-                {totalDeductions > 0 && (
-                  <span className="text-xs font-medium text-red-600">
-                    Total: ₹ {totalDeductions.toLocaleString("en-IN")}
-                  </span>
-                )}
-              </div>
-
-              {/* Previous deductions */}
-              {formValues.adjustmentDetails?.deductions?.length > 0 && (
-                <div className="mb-4 rounded-lg border border-red-100 bg-red-50/60 px-4 py-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <p className="text-xs font-medium text-gray-500 whitespace-nowrap">
-                      Previous Deductions
-                    </p>
-
-                    <p className="text-sm font-semibold text-red-700 text-right">
-                      {formValues.adjustmentDetails?.deductions
-                        .map(
-                          (item) =>
-                            `₹ ${Number(item.amount || 0).toLocaleString("en-IN")}`,
-                        )
-                        .join(" + ")}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* New deduction */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="form-group">
-                  <input
-                    type="text"
-                    {...register("adjustmentDetails.newDeduction.amount")}
-                    min="0"
-                    step="0.01"
-                    placeholder=" "
-                    className="form-input"
-                  />
-                  <label className="form-label">New Deduction ₹</label>
-                </div>
-
-                <div className="form-group">
-                  <input
-                    type="text"
-                    {...register("adjustmentDetails.newDeduction.comments")}
-                    placeholder=" "
-                    className="form-input"
-                  />
-                  <label className="form-label">Comments</label>
-                </div>
-              </div>
+            <div className="form-group mt-4">
+              <textarea
+                {...register("newWorkLog")}
+                rows={5}
+                placeholder=" "
+                className="form-input resize-none"
+              />
+              <label className="form-label">Add WorkLog</label>
             </div>
           </div>
 
           {/* ============================================================
-            PAID AMOUNT DETAILS
-        ============================================================ */}
-
-          {/* ============================================================
     PAID AMOUNT DETAILS
 ============================================================ */}
+          <div>
+            <div className="w-full bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center justify-between ">
+                <div>
+                  <h2 className="text-xl font-semibold text-gray-800">
+                    Paid Amount Details
+                  </h2>
 
-          <div className="w-full bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <div className="flex items-center justify-between mb-6">
+                  <p className="text-xs text-gray-500 mt-1">
+                    Manage paid amount
+                  </p>
+                </div>
+
+                <div className="text-right">
+                  <p className="text-xs text-gray-500">Paid Total</p>
+                  <p className="text-lg font-bold text-gray-800">
+                    ₹ {totalAdvanceAmount.toLocaleString("en-IN")}
+                  </p>
+                </div>
+              </div>
+
+              {/* ADVANCE AMOUNT */}
               <div>
-                <h2 className="text-xl font-semibold text-gray-800">
-                  Paid Amount Details
-                </h2>
+                <div className="flex items-center justify-between mb-3">
+                  {/* <h3 className="text-sm font-semibold text-gray-700">
+                 Paid Amount
+                </h3> */}
 
-                <p className="text-xs text-gray-500 mt-1">
-                  Manage advance and paid amount deductions
-                </p>
-              </div>
-
-              <div className="text-right">
-                <p className="text-xs text-gray-500">Advance Total</p>
-                <p className="text-lg font-bold text-gray-800">
-                  ₹ {totalAdvanceAmount.toLocaleString("en-IN")}
-                </p>
-              </div>
-            </div>
-
-            {/* ADVANCE AMOUNT */}
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-gray-700">
-                  Advance Amount
-                </h3>
-
-                {totalAdvanceAmount > 0 && (
+                  {/* {totalAdvanceAmount > 0 && (
                   <span className="text-xs font-medium text-blue-600">
                     Previous: ₹ {totalAdvanceAmount.toLocaleString("en-IN")}
                   </span>
-                )}
-              </div>
+                )} */}
+                </div>
 
-              {/* Previous advance history */}
-              {formValues.paidAmountDetails?.advanceAmount?.length > 0 ? (
-                <div >
-                  
+                {/* Previous advance history */}
+                {formValues.paidAmountDetails?.advanceAmount?.length > 0 ? (
+                  <div>
+                    <div className="space-y-2">
+                      {formValues.paidAmountDetails?.advanceAmount?.length >
+                        0 && (
+                        <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3">
+                          <div className="flex items-center justify-between gap-4">
+                            <p className="text-xs font-medium text-gray-500 whitespace-nowrap">
+                              Paid Amounts
+                            </p>
 
-                  <div className="space-y-2">
-                    {formValues.paidAmountDetails?.advanceAmount?.length >
-                      0 && (
-                      <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3">
-                        <div className="flex items-center justify-between gap-4">
-                          <p className="text-xs font-medium text-gray-500 whitespace-nowrap">
-                            Previous Advances
-                          </p>
-
-                          <p className="text-sm font-semibold text-blue-700 text-right">
-                            {formValues.paidAmountDetails?.advanceAmount
-                              .map(
-                                (item) =>
-                                  `₹ ${Number(item.amount || 0).toLocaleString("en-IN")}`,
-                              )
-                              .join(" + ")}
-                          </p>
+                            <p className="text-sm font-semibold text-blue-700 text-right">
+                              {formValues.paidAmountDetails?.advanceAmount
+                                .map(
+                                  (item) =>
+                                    `₹ ${Number(item.amount || 0).toLocaleString("en-IN")}`,
+                                )
+                                .join(" + ")}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mb-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-3">
+                    <p className="text-sm text-gray-400">
+                      No previous paid payment
+                    </p>
+                  </div>
+                )}
+
+                {/* New advance */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="form-group">
+                    <input
+                      type="text"
+                      {...register("paidAmountDetails.newAdvanceAmount.amount")}
+                      min="0"
+                      step="0.01"
+                      placeholder=" "
+                      className="form-input"
+                    />
+
+                    <label className="form-label"> Enter Amount ₹</label>
+                  </div>
+
+                  <div className="form-group">
+                    <input
+                      type="text"
+                      {...register(
+                        "paidAmountDetails.newAdvanceAmount.comments",
+                      )}
+                      placeholder=" "
+                      className="form-input"
+                    />
+
+                    <label className="form-label">Comments</label>
                   </div>
                 </div>
-              ) : (
-                <div className="mb-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-4 py-3">
-                  <p className="text-sm text-gray-400">
-                    No previous advance payment
-                  </p>
-                </div>
-              )}
-
-              {/* New advance */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="form-group">
-                  <input
-                    type="text"
-                    {...register("paidAmountDetails.newAdvanceAmount.amount")}
-                    min="0"
-                    step="0.01"
-                    placeholder=" "
-                    className="form-input"
-                  />
-
-                  <label className="form-label">New Advance ₹</label>
-                </div>
-
-                <div className="form-group">
-                  <input
-                    type="text"
-                    {...register("paidAmountDetails.newAdvanceAmount.comments")}
-                    placeholder=" "
-                    className="form-input"
-                  />
-
-                  <label className="form-label">Comments</label>
-                </div>
               </div>
-            </div>
 
-            {/* DIVIDER */}
-            <div className="border-t border-gray-100 my-6" />
+              {/* DIVIDER */}
+              <div className="border-t border-gray-100 " />
 
-            {/* DEDUCTED AMOUNT */}
-            <div>
+              {/* DEDUCTED AMOUNT */}
+              {/* <div>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-gray-700">
                   Deducted Amount
@@ -1013,16 +1012,7 @@ const formatWorkLogMessage = (message = "") => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* <div className="form-group">
-                  <input
-                    type="text"
-                    {...register("paidAmountDetails.deductedAmount.label")}
-                    placeholder=" "
-                    className="form-input"
-                  />
-
-                  <label className="form-label">Label</label>
-                </div> */}
+               
 
                 <div className="form-group">
                   <input
@@ -1048,95 +1038,87 @@ const formatWorkLogMessage = (message = "") => {
                   <label className="form-label">Comments</label>
                 </div>
               </div>
+            </div> */}
+            </div>
+            <div>
+              {" "}
+              {/* ============================================================
+    WORK LOG
+============================================================ */}
+              {salary && (
+                <div className="grid grid-cols-1  mt-4">
+                  {/* ====================== WORK LOG HISTORY ====================== */}
+
+                  {/* WORK LOG HISTORY */}
+
+                  <div className="border rounded-xl bg-white p-5 flex flex-col h-[320px] shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                      <div>
+                        <h3 className="font-semibold text-lg text-gray-800">
+                          Work Log History
+                        </h3>
+
+                        <p className="text-xs text-gray-500 mt-1">
+                          Salary activity and changes
+                        </p>
+                      </div>
+
+                      <span className="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">
+                        {workLogs.length} Activities
+                      </span>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto space-y-3 pr-2">
+                      {workLogs.length > 0 ? (
+                        [...workLogs].reverse().map((log) => {
+                          const isManual =
+                            !log.message?.includes("→") &&
+                            !log.message?.includes(" changed from ");
+
+                          return (
+                            <div
+                              key={log._id}
+                              className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition"
+                            >
+                              <div className="flex items-center justify-between gap-2 mb-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="w-2 h-2 rounded-full bg-blue-500" />
+
+                                  <span className="text-sm font-semibold text-gray-700">
+                                    {log.createdBy || "System"}
+                                  </span>
+                                </div>
+
+                                <span className="text-xs text-gray-400">
+                                  {formatDateAndTime(log.createdAt)}
+                                </span>
+                              </div>
+
+                              <p className="text-sm text-gray-700 whitespace-pre-line break-words leading-6">
+                                {formatWorkLogMessage(log.message)}
+                              </p>
+
+                              {isManual && (
+                                <span className="inline-block mt-2 text-[10px] bg-blue-50 text-blue-600 px-2 py-1 rounded">
+                                  Activity Note
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <p className="text-gray-400 text-center mt-10">
+                          No Work Logs Available
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* ============================================================
-    WORK LOG
-============================================================ */}
-
-        {salary && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* ====================== ADD WORK LOG ====================== */}
-
-            <div className="form-group">
-              <textarea
-                {...register("newWorkLog")}
-                rows={5}
-                placeholder=" "
-                className="form-input resize-none"
-              />
-              <label className="form-label">Add WorkLog</label>
-            </div>
-            {/* ====================== WORK LOG HISTORY ====================== */}
-
-            {/* WORK LOG HISTORY */}
-
-            <div className="border rounded-xl bg-white p-5 flex flex-col h-[420px] shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="font-semibold text-lg text-gray-800">
-                    Work Log History
-                  </h3>
-
-                  <p className="text-xs text-gray-500 mt-1">
-                    Salary activity and changes
-                  </p>
-                </div>
-
-                <span className="text-xs bg-gray-100 text-gray-600 px-3 py-1 rounded-full">
-                  {workLogs.length} Activities
-                </span>
-              </div>
-
-              <div className="flex-1 overflow-y-auto space-y-3 pr-2">
-                {workLogs.length > 0 ? (
-                  [...workLogs].reverse().map((log) => {
-                    const isManual =
-                      !log.message?.includes("→") &&
-                      !log.message?.includes(" changed from ");
-
-                    return (
-                      <div
-                        key={log._id}
-                        className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition"
-                      >
-                        <div className="flex items-center justify-between gap-2 mb-2">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-blue-500" />
-
-                            <span className="text-sm font-semibold text-gray-700">
-                              {log.createdBy || "System"}
-                            </span>
-                          </div>
-
-                          <span className="text-xs text-gray-400">
-                            {formatDateAndTime(log.createdAt)}
-                          </span>
-                        </div>
-
-                        <p className="text-sm text-gray-700 whitespace-pre-line break-words leading-6">
-                          {formatWorkLogMessage(log.message)}
-                        </p>
-
-                        {isManual && (
-                          <span className="inline-block mt-2 text-[10px] bg-blue-50 text-blue-600 px-2 py-1 rounded">
-                            Activity Note
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })
-                ) : (
-                  <p className="text-gray-400 text-center mt-10">
-                    No Work Logs Available
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
         {/* ============================================================
             FOOTER
         ============================================================ */}
