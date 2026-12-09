@@ -308,6 +308,8 @@ const TicketsList = () => {
     lateStatus: "Late Status",
     dateFrom: "Created From",
     dateTo: "Created To",
+    targetDateFrom: "Target Date From",
+    targetDateTo: "Target Date To",
   };
 
   const removeFilter = (key) => {
@@ -322,7 +324,7 @@ const TicketsList = () => {
 
   const convertStringToDateTime = (dateString) => {
     if (!dateString) return null;
-
+    
     if (dateString instanceof Date) {
       return dateString;
     }
@@ -340,7 +342,6 @@ const TicketsList = () => {
     if (ampm === "AM" && hours === 12) {
       hours = 0;
     }
-
     return new Date(year, month - 1, day, hours, minutes);
   };
 

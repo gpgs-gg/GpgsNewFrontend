@@ -240,14 +240,14 @@ function OurDashboard() {
                     </h2>
 
                     <p className="mt-1 text-xs text-slate-500">
-                      Rent hikes in the next 3 months
+                      Rent hikes in the next &nbsp;- <span className="text-red-500">3 months</span> 
                     </p>
                   </div>
                 </div>
 
-                <span className="rounded-full bg-rose-100 px-2 py-1 text-[10px] font-semibold text-rose-700">
+                {/* <span className="rounded-full bg-rose-100 px-2 py-1 text-[10px] font-semibold text-rose-700">
                   3 Months
-                </span>
+                </span> */}
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-2">
@@ -301,7 +301,7 @@ function OurDashboard() {
               <div className="min-h-0 overflow-hidden">
                 <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                   {/* Filters */}
-                  <div className="grid grid-cols-3 gap-3 sm:grid-cols-3">
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-2">
                     {/* Property Code */}
                     <div className="">
                       <div className="relative">
@@ -372,9 +372,9 @@ function OurDashboard() {
                       />
                     </div>
 
-                    <label className="inline-flex cursor-pointer select-none items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2">
+                    <label className="flex  justify-between  cursor-pointer  items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2">
                       <span className="text-xs font-semibold text-slate-700">
-                        Unique Properties
+                      Unique Prop
                       </span>
 
                       <button
@@ -421,7 +421,7 @@ function OurDashboard() {
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                     >
                       <RotateCcw size={13} />
                       Reset Filters

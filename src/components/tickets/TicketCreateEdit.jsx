@@ -39,7 +39,7 @@ function TicketCreateEdit() {
     handleSubmit,
     reset,
     setValue,
-    watch,getValues,
+    watch, getValues,
     formState: { errors, isDirty },
   } = useForm();
   const { user } = useAuth();
@@ -89,10 +89,10 @@ function TicketCreateEdit() {
       setSelectedProperty(
         ticket.propertyId
           ? {
-              value: ticket.propertyId._id,
-              label: ticket.propertyId.propertyCode,
-              propLocation: ticket.propertyId.propertyLocation,
-            }
+            value: ticket.propertyId._id,
+            label: ticket.propertyId.propertyCode,
+            propLocation: ticket.propertyId.propertyLocation,
+          }
           : null,
       );
 
@@ -203,15 +203,15 @@ function TicketCreateEdit() {
 
   const onSubmit = (data) => {
 
-  // console.log("Submit triggered");
-  // console.log("isDirty:", isDirty);
-  // console.log("submitLock:", submitLockRef.current);
-  // console.log("isCompressing:", isCompressing);
+    // console.log("Submit triggered");
+    // console.log("isDirty:", isDirty);
+    // console.log("submitLock:", submitLockRef.current);
+    // console.log("isCompressing:", isCompressing);
 
     const hasAttachmentChanges =
       attachmentFiles.length > 0 ||
       existingAttachments.length !==
-        (singleTicket?.data?.attachment?.length || 0);
+      (singleTicket?.data?.attachment?.length || 0);
 
     if (!isDirty && !hasAttachmentChanges) {
       toast.dismiss();
@@ -266,21 +266,21 @@ function TicketCreateEdit() {
 
 
 
-// console.log("Before updateTicket API call", {
-//   id,
-//   isDirty,
-//   submitLock: submitLockRef.current,
-//   isCompressing,
-//   formDataEntries: [...formData.entries()].map(
-//     ([key, value]) => ({
-//       key,
-//       value:
-//         value instanceof File
-//           ? `${value.name} (${value.size} bytes)`
-//           : value,
-//     })
-//   ),
-// });
+    // console.log("Before updateTicket API call", {
+    //   id,
+    //   isDirty,
+    //   submitLock: submitLockRef.current,
+    //   isCompressing,
+    //   formDataEntries: [...formData.entries()].map(
+    //     ([key, value]) => ({
+    //       key,
+    //       value:
+    //         value instanceof File
+    //           ? `${value.name} (${value.size} bytes)`
+    //           : value,
+    //     })
+    //   ),
+    // });
 
 
 
@@ -302,19 +302,19 @@ function TicketCreateEdit() {
             setAttachmentFiles([]);
             setExistingAttachments([]);
           },
-         onError: (err) => {
-  console.error("Ticket Update Error:", {
-    message: err?.message,
-    status: err?.response?.status,
-    response: err?.response?.data,
-  });
+          onError: (err) => {
+            console.error("Ticket Update Error:", {
+              message: err?.message,
+              status: err?.response?.status,
+              response: err?.response?.data,
+            });
 
-  submitLockRef.current = false;
-  toast.dismiss();
-  toast.error(
-    err?.response?.data?.message || "Update Failed"
-  );
-},
+            submitLockRef.current = false;
+            toast.dismiss();
+            toast.error(
+              err?.response?.data?.message || "Update Failed"
+            );
+          },
         },
       );
     } else {
@@ -494,7 +494,7 @@ function TicketCreateEdit() {
                     value={DepartmentOptions.find(
                       (x) => x.value === field.value,
                     )}
-                   onChange={(selected) => {
+                    onChange={(selected) => {
                       const oldDepartment = field.value ?? "";
                       const newDepartment = selected?.value ?? "";
 
@@ -593,11 +593,10 @@ function TicketCreateEdit() {
                   className={`select-group ${field.value ? "has-value" : ""}`}
                 >
                   <label
-                    className={`select-label form-label ${
-                      assignee || manager || ticketManager
+                    className={`select-label form-label ${assignee || manager || ticketManager
                         ? "required-label"
                         : ""
-                    }`}
+                      }`}
                   >
                     Priority
                   </label>
@@ -853,16 +852,14 @@ function TicketCreateEdit() {
                   type="text"
                   value={
                     id
-                      ? `${singleTicket?.data?.createdByName || ""} ${
-                          singleTicket?.data?.createdByRole
-                            ? `(${singleTicket.data.createdByRole})`
-                            : ""
-                        }`
-                      : `${currentUser?.user?.name || ""} ${
-                          currentUser?.user?.role
-                            ? `(${currentUser.user.role})`
-                            : ""
-                        }`
+                      ? `${singleTicket?.data?.createdByName || ""} ${singleTicket?.data?.createdByRole
+                        ? `(${singleTicket.data.createdByRole})`
+                        : ""
+                      }`
+                      : `${currentUser?.user?.name || ""} ${currentUser?.user?.role
+                        ? `(${currentUser.user.role})`
+                        : ""
+                      }`
                   }
                   readOnly
                   className="form-input bg-gray-100 cursor-not-allowed"
@@ -877,28 +874,10 @@ function TicketCreateEdit() {
 
         {/* Utility Details */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h2 className="text-xl font-semibold mb-4">Description</h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="form-group relative">
-              <textarea
-                disabled={id ? true : false}
-                rows={5}
-                {...register("description", {
-                  required: "Description is required",
-                })}
-                className="form-input"
-              />
+          <div className=" flex  items-center gap-2 text-xl font-semibold mb-4">Description
 
-              {errors.description && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.description.message}
-                </p>
-              )}
-
-              <label className="form-label form-label required-label">
-                Description
-              </label>
+            <span>
 
               <button
                 type="button"
@@ -927,18 +906,42 @@ Description: ${description || ""}`;
                     toast.error("Failed to copy details");
                   }
                 }}
-                className="absolute top-2  right-2 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-md px-2 py-1 text-sm font-medium flex items-center gap-1"
+                className=" top-2  right-2 bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-md px-2 py-1 text-sm font-medium flex items-center gap-1"
               >
                 <Copy size={15} />
                 {/* Copy */}
               </button>
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="form-group relative">
+              <textarea
+                disabled={id ? true : false}
+                rows={5}
+                {...register("description", {
+                  required: "Description is required",
+                })}
+                className="form-input"
+              />
+
+              {errors.description && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors.description.message}
+                </p>
+              )}
+
+              <label className="form-label form-label required-label">
+                Description
+              </label>
+
+
             </div>
             <div className="form-group md:col-span-1">
               <input
                 type="file"
                 multiple
                 accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm,application/pdf"
-               className="form-input !border !border-red-500 md:!border-gray-400"
+                className="form-input !border !border-red-500 md:!border-gray-400"
                 onChange={async (e) => {
                   const files = Array.from(e.target.files || []);
 
@@ -970,7 +973,7 @@ Description: ${description || ""}`;
                       const reducedBy =
                         originalSize > 0
                           ? ((originalSize - compressedSize) / originalSize) *
-                            100
+                          100
                           : 0;
 
                       console.log(`File: ${file.name}`);
@@ -1011,19 +1014,19 @@ Description: ${description || ""}`;
                     e.target.value = "";
                   }
                 }}
-                // onChange={(e) => {
-                //   const files = Array.from(e.target.files);
+              // onChange={(e) => {
+              //   const files = Array.from(e.target.files);
 
-                //   setAttachmentFiles((prev) => {
-                //     const updated = [...prev, ...files];
+              //   setAttachmentFiles((prev) => {
+              //     const updated = [...prev, ...files];
 
-                //     setValue("attachment", updated);
+              //     setValue("attachment", updated);
 
-                //     return updated;
-                //   });
+              //     return updated;
+              //   });
 
-                //   e.target.value = "";
-                // }}
+              //   e.target.value = "";
+              // }}
               />
 
               <label className="form-label !text-red-500 md:!text-black">Attachment</label>
@@ -1083,7 +1086,7 @@ Description: ${description || ""}`;
                 <h3 className="font-semibold text-lg mb-1">Work Log History</h3>
 
                 <div className="flex-1 overflow-y-auto">
-                {(singleTicket?.data?.workLogs || [])
+                  {(singleTicket?.data?.workLogs || [])
                     .slice()
                     .reverse()
                     .map((log) => {
@@ -1092,16 +1095,14 @@ Description: ${description || ""}`;
                       return (
                         <div
                           key={log._id}
-                          className={`flex w-full py-3 ${
-                            isClient ? "justify-start" : "justify-end"
-                          }`}
+                          className={`flex w-full py-3 ${isClient ? "justify-start" : "justify-end"
+                            }`}
                         >
                           <div
-                            className={`max-w-[80%] rounded-lg px-3 py-2 ${
-                              isClient
+                            className={`max-w-[80%] rounded-lg px-3 py-2 ${isClient
                                 ? "bg-blue-50 border border-blue-200"
                                 : "bg-gray-50 border border-gray-200"
-                            }`}
+                              }`}
                           >
                             <small className="block text-gray-500">
                               {log.createdBy || "System"} •{" "}
@@ -1120,7 +1121,7 @@ Description: ${description || ""}`;
             )}
           </div>
         </div>
-{/* Hindi Title */}
+        {/* Hindi Title */}
         {/* <div className="form-group">
           <input
             {...register("hindiTitle", {

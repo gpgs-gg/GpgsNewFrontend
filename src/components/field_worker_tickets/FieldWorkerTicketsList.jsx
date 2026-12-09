@@ -55,10 +55,10 @@ const TicketsList = () => {
   } = usePersistedFilters("tickets_list_state", DEFAULT_TICKETS_STATE);
   const { canAdd, canEdit, canDelete, canSingleView } = useAuthorization();
 
-  const canAddTicket = canAdd("tickets");
-  const canEditTicket = canEdit("tickets");
-  const canDeleteTicket = canDelete("tickets");
-  const canViewTicket = canSingleView("tickets");
+const canAddTicket = canAdd("field-worker-ticket");
+  const canEditTicket = canEdit("field-worker-ticket");
+  const canDeleteTicket = canDelete("field-worker-ticket");
+  const canViewTicket = canSingleView("field-worker-ticket");
 
   const showActions = canViewTicket || canEditTicket || canDeleteTicket;
   const search = ticketsState.search;

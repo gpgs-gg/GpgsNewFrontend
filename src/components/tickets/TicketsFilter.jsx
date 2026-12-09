@@ -37,11 +37,16 @@ const TicketsFilter = ({
       createdBy: null,
       dateFrom: null,
       dateTo: null,
+      targetDateForm: null,
+      targetDateTo: null
     },
   });
 
+
   const dateFrom = useWatch({ control, name: "dateFrom" });
   const dateTo = useWatch({ control, name: "dateTo" });
+  const targetDateFrom = useWatch({ control, name: "targetDateFrom", });
+  const targetDateTo = useWatch({ control, name: "targetDateTo", });
 
   const { data: options = {} } = useBatchOptions([
     "department",
@@ -199,6 +204,12 @@ const TicketsFilter = ({
       escalated: initialFilters.escalated || "",
       createdBy: initialFilters.createdBy || "",
       lateStatus: initialFilters.lateStatus || "",
+      targetDateFrom: initialFilters.targetDateFrom
+        ? new Date(`${initialFilters.targetDateFrom}T00:00:00`)
+        : null,
+      targetDateTo: initialFilters.targetDateTo
+        ? new Date(`${initialFilters.targetDateTo}T00:00:00`)
+        : null,
     });
   }, [
     isOpen,
@@ -217,6 +228,8 @@ const TicketsFilter = ({
     resetTrigger,
     initialFilters.dateFrom,
     initialFilters.dateTo,
+    initialFilters.targetDateFrom,
+    initialFilters.targetDateTo,
     reset,
   ]);
 
@@ -243,7 +256,62 @@ const TicketsFilter = ({
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0 overflow-hidden">
           <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-5">
 
+{/* Target Date Range */}
+            <div className="space-y-3">
+              <Controller
+                name="targetDateFrom"
+                control={control}
+                render={({ field }) => (
+                  <div
+                    className={`datepicker-group ${
+                      field.value ? "has-value" : ""
+                    }`}
+                  >
+                    <label className="datepicker-label">Target Date From</label>
 
+                    <DatePicker
+                      selected={field.value}
+                      onChange={(date) => field.onChange(date)}
+                      selectsStart
+                      startDate={targetDateFrom}
+                      endDate={targetDateTo}
+                      isClearable
+                      placeholderText="Target From Date"
+                      dateFormat="dd MMM yyyy"
+                      className="custom-datepicker"
+                      maxDate={targetDateTo || undefined}
+                    />
+                  </div>
+                )}
+              />
+
+              <Controller
+                name="targetDateTo"
+                control={control}
+                render={({ field }) => (
+                  <div
+                    className={`datepicker-group ${
+                      field.value ? "has-value" : ""
+                    }`}
+                  >
+                    <label className="datepicker-label">Target Date To</label>
+
+                    <DatePicker
+                      selected={field.value}
+                      onChange={(date) => field.onChange(date)}
+                      selectsEnd
+                      startDate={targetDateFrom}
+                      endDate={targetDateTo}
+                      isClearable
+                      placeholderText="Target To Date"
+                      dateFormat="dd MMM yyyy"
+                      className="custom-datepicker"
+                      minDate={targetDateFrom || undefined}
+                    />
+                  </div>
+                )}
+              />
+            </div>
             {/* Property Code */}
             <Controller
               name="propertyCode"
