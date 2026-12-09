@@ -12,12 +12,21 @@ import {
   Wallet,
   Clock,
   FileCheck,
+  ReceiptText,
 } from "lucide-react";
 
 import { formatDate } from "../../utils/dateFormatter";
 import { toast } from "react-toastify";
 import { FaWhatsapp } from "react-icons/fa";
-const FnfMobileCard = ({ item, canEditFnf, onEdit }) => {
+const FnfMobileCard = ({
+  item,
+  canEditFnf,
+  onEdit,
+  isAdmin,
+  fnfAgreements,
+  onViewTransactions,
+  setSelectedTransactionClientId
+}) => {
   const rentHistory = item.latestRentHistory || {};
   const fnfHistory = item.fnf || {};
 
@@ -125,15 +134,13 @@ Property Code : *${propertyCode}*
 
 📌 Security Deposit : *₹${formatAmount(securityDeposit)}*
 
-📌 F&F Settlement ${
-      settlementAmount >= 0 ? "Refundable" : "Payable"
-    } Amount: *₹${formatAmount(Math.abs(settlementAmount))}*
+📌 F&F Settlement ${settlementAmount >= 0 ? "Refundable" : "Payable"
+      } Amount: *₹${formatAmount(Math.abs(settlementAmount))}*
 
-_${
-      settlementAmount >= 0
+_${settlementAmount >= 0
         ? "(GPGS will pay you this amount)."
         : "(You have to pay this amount to GPGS)."
-    }_
+      }_
 
 For detailed settlement calculations and other details, please visit:
 
@@ -315,13 +322,18 @@ Customer Care / Emergency No. 2 : 9326325181
                 F&F Amount
               </p>
 
-              <p
-                className={`mt-1 text-lg font-bold ${
-                  amount < 0 ? "text-red-600" : "text-green-700"
-                }`}
-              >
-                ₹{amount.toLocaleString("en-IN")}
-              </p>
+              {isAdmin && !fnfAgreements?.[item._id] ? (
+                <p className="mt-1 text-xs font-semibold text-orange-600">
+                  Awaiting Confirmation
+                </p>
+              ) : (
+                <p
+                  className={`mt-1 text-lg font-bold ${amount < 0 ? "text-red-600" : "text-green-700"
+                    }`}
+                >
+                  ₹{amount.toLocaleString("en-IN")}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -353,27 +365,37 @@ Customer Care / Emergency No. 2 : 9326325181
             </p>
           </div>
         </div>
-        <div className="flex justify-between gap-2">
+        <div className="flex items-center gap-2">
+            {canEditFnf && (
           <button
             type="button"
             onClick={sendFnfWhatsAppMessage}
-            className="flex self-start h-fit w-fit items-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
+            className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-green-600 px-2 py-2 text-xs font-semibold text-white hover:bg-green-700"
           >
-            <FaWhatsapp size={18} className="text-white" /> F&F Msg
+            <FaWhatsapp size={15} />
           </button>
-          {/* FNF ACTION */}
+            )}
+
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => onViewTransactions(item._id)}
+              className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+            >
+              <ReceiptText size={15} />
+            </button>
+          )}
+
           {canEditFnf && (
-            <div className="border-t border-slate-100 ">
-              <button
-                type="button"
-                onClick={() => onEdit(item)}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700"
-              >
-                <IndianRupee size={16} />
-                F&F Settlement
-              </button>
-            </div>
-          )}{" "}
+            <button
+              type="button"
+              onClick={() => onEdit(item)}
+              className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-slate-800 px-2 py-2 text-xs font-semibold text-white hover:bg-slate-700"
+            >
+              <IndianRupee size={15} />
+              F&F
+            </button>
+          )}
         </div>
       </div>
     </div>

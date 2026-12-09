@@ -519,3 +519,15 @@ export const useDeletePropertyExpense = () => {
 };
 
 
+export const usePropertyAgreementDashboardStats = () => {
+  return useQuery({
+    queryKey: ["property-agreement-dashboard-stats"],
+    queryFn: async () => {
+      const response = await apiClient.get(
+        "/properties/property-agreement-dashboard-stats",
+      );
+      return response.data;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+};

@@ -302,9 +302,9 @@ const EBCalculation = () => {
                 const vStart = normalizeDate(new Date(vacation.vacationStartDate1));
                 const vEnd = normalizeDate(new Date(vacation.vacationLastDate1));
                 const vacationDays = Math.floor((vEnd - vStart) / (1000 * 60 * 60 * 24)) - 1;
-                  
+
                 if (vacationDays >= 15 && currentDate > vStart && currentDate < vEnd) {
-                    return true;    
+                    return true;
                 }
             }
 
@@ -347,8 +347,8 @@ const EBCalculation = () => {
 
         // Check DOJ
         const doj = (client.ebDoj || client.clientDoj)
-    ? normalizeDate(new Date(client.ebDoj || client.clientDoj))
-    : null;
+            ? normalizeDate(new Date(client.ebDoj || client.clientDoj))
+            : null;
         if (doj && billEnd && doj > billEnd) return 0;
         if (doj && currentDate < doj) return 0;
 
@@ -383,6 +383,19 @@ const EBCalculation = () => {
         return perDayEB / presentCount;
     };
 
+
+    const getRoomTotalPresentDays = (roomNo) => {
+        return (clients || [])
+            .filter(c =>
+                String(c.bedId?.roomNo) === String(roomNo) &&
+                c.bedId?.acRoom?.toLowerCase().trim() === "ac"
+            )
+            .reduce((total, c) => {
+                return total + headerDays.filter(({ date }) =>
+                    getClientEBForDate(c, date) > 0
+                ).length;
+            }, 0);
+    };
     // Get client AC EB for date
     const getClientACEBForDate = (client, date) => {
         if (client.bedId?.acRoom?.toLowerCase().trim() !== "ac") return 0;
@@ -398,14 +411,18 @@ const EBCalculation = () => {
         const perDayRoomAC = monthlyRoomAC / billingDays;
 
         // Get present count for this room on this date
-        const presentCount = clients?.filter(c => {
-            return String(c.bedId?.roomNo) === String(roomNo) &&
-                c.bedId?.acRoom?.toLowerCase().trim() === "ac" &&
-                getClientEBForDate(c, date) > 0;
-        }).length || 0;
+        // const presentCount = clients?.filter(c => {
+        //     return String(c.bedId?.roomNo) === String(roomNo) &&
+        //         c.bedId?.acRoom?.toLowerCase().trim() === "ac" &&
+        //         getClientEBForDate(c, date) > 0;
+        // }).length || 0;
 
-        if (!presentCount) return 0;
-        return perDayRoomAC / presentCount;
+        const totalRoomPresentDays = getRoomTotalPresentDays(roomNo);
+
+        if (!totalRoomPresentDays) return 0;
+        if (!totalRoomPresentDays) return 0;
+
+        return monthlyRoomAC / totalRoomPresentDays;
     };
 
     // =====================================================
@@ -471,8 +488,8 @@ const EBCalculation = () => {
     const getPerHeadFreeEB = (client) => {
         const billEnd = endDate ? normalizeDate(endDate) : null;
         const doj = (client.ebDoj || client.clientDoj)
-    ? normalizeDate(new Date(client.ebDoj || client.clientDoj))
-    : null;
+            ? normalizeDate(new Date(client.ebDoj || client.clientDoj))
+            : null;
         const cvd = client.clientVacatingDate ? normalizeDate(new Date(client.clientVacatingDate)) : null;  // ✅ ADD
 
         if (doj && billEnd && doj > billEnd) return 0;

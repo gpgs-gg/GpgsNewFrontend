@@ -443,8 +443,8 @@ const AllAttendanceRequestsModal = ({ isOpen, onClose }) => {
                 const employeeId = request.requestedBy?.employeeId || "—";
                 const inTime = request.inTime || request.attendance?.inTime;
                 const outTime = request.outTime || request.attendance?.outTime;
-                const isProcessing = processingId === request._id;
-
+                const isProcessing = processingId === request._id;    console.log(request)
+                    
                 return (
                   <div
                     key={request._id}
@@ -479,7 +479,7 @@ const AllAttendanceRequestsModal = ({ isOpen, onClose }) => {
                           In Time
                         </p>
                         <p className="mt-0.5 text-xs font-semibold text-gray-800">
-                          {formatTime(inTime)}
+                          {formatTime(request?.inTime)}
                         </p>
                       </div>
                       <div>
@@ -487,7 +487,7 @@ const AllAttendanceRequestsModal = ({ isOpen, onClose }) => {
                           Out Time
                         </p>
                         <p className="mt-0.5 text-xs font-semibold text-gray-800">
-                          {formatTime(outTime)}
+                          {formatTime(request?.outTime)}
                         </p>
                       </div>
                       <div>

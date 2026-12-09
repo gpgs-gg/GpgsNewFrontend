@@ -1,10 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
-import { X } from "lucide-react";
+import { ReceiptText, X } from "lucide-react";
 import { Filter } from "lucide-react";
 import useDebounce from "../hooks/useDebounce";
 import { PAGINATION } from "../../constants/appConfig";
 import FnfFilter from "./FnfFilter";
-import { useFnFnadNoticeData } from "./services";
+import { useFnFnadNoticeData, useTransationDetails } from "./services";
 import Pagination from "../common/Pagination";
 import { formatDate } from "../../utils/dateFormatter";
 import FnfEditForm from "./FnfEditForm";
@@ -14,12 +14,15 @@ import usePersistedFilters from "../hooks/usePersistedFilters";
 import { useAuthorization } from "../../context/AuthorizationContext";
 import TableSkeleton from "../common/TableSkelton";
 import FnfMobileCard from "./FnfMobileCard";
+import { useAuth } from "../../context/authContext";
 function FullandFinalSettlement() {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [fnfClosedFilter, setFnfClosedFilter] = useState(() => {
     return localStorage.getItem("fnf_fnf_closed") === "true";
   });
+  const { user } = useAuth();
+  const isAdmin = user?.role?.toLowerCase() === "admin";
 
   const [fnfCancelledFilter, setFnfCancelledFilter] = useState(() => {
     return localStorage.getItem("fnf_fnf_cancelled") === "true";
@@ -39,7 +42,20 @@ function FullandFinalSettlement() {
     resetFilters,
     removeFilter: removePersistedFilter,
   } = usePersistedFilters("fnf_filters", DEFAULT_FNF_FILTERS);
+  const [selectedTransactionClientId, setSelectedTransactionClientId] =
+    useState(null);
+  const [fnfAgreements, setFnfAgreements] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("fnfAgreements") || "{}");
+    } catch {
+      return {};
+    }
+  });
 
+  const { data: bankTransaction, isLoading: isTransactionLoading } =
+    useTransationDetails(selectedTransactionClientId);
+
+  const transactionList = bankTransaction?.data || [];
   const [resetTrigger, setResetTrigger] = useState(0);
   const [showFnfForm, setShowFnfForm] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
@@ -157,6 +173,21 @@ function FullandFinalSettlement() {
     HD: "Handover Done",
   };
 
+  const handleClientAgreement = (clientId) => {
+    const updatedAgreements = {
+      ...fnfAgreements,
+      [clientId]: true,
+    };
+
+    localStorage.setItem(
+      "fnfAgreements",
+      JSON.stringify(updatedAgreements)
+    );
+
+    setFnfAgreements(updatedAgreements);
+     setSelectedTransactionClientId(false);
+  };
+
   return (
     <>
       <div className="space-y-5">
@@ -246,14 +277,14 @@ function FullandFinalSettlement() {
                 {(filterLabels.length > 0 ||
                   fnfClosedFilter ||
                   fnfCancelledFilter) && (
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="flex-1 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 lg:flex-none"
-                  >
-                    Reset
-                  </button>
-                )}
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="flex-1 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 lg:flex-none"
+                    >
+                      Reset
+                    </button>
+                  )}
 
                 {/* F&F CLOSED */}
                 <button
@@ -271,11 +302,10 @@ function FullandFinalSettlement() {
 
                     setCurrentPage(1);
                   }}
-                  className={`flex-1 rounded-lg border px-4 py-2.5 text-sm font-medium transition lg:flex-none ${
-                    fnfClosedFilter
-                      ? "border-green-300 bg-green-50 text-green-700"
-                      : "border-gray-300 text-gray-700 hover:bg-gray-50"
-                  }`}
+                  className={`flex-1 rounded-lg border px-4 py-2.5 text-sm font-medium transition lg:flex-none ${fnfClosedFilter
+                    ? "border-green-300 bg-green-50 text-green-700"
+                    : "border-gray-300 text-gray-700 hover:bg-gray-50"
+                    }`}
                 >
                   F&F Closed List
                 </button>
@@ -323,6 +353,12 @@ function FullandFinalSettlement() {
                     key={item._id}
                     item={item}
                     canEditFnf={canEditFnf}
+                    isAdmin={isAdmin}
+                    fnfAgreements={fnfAgreements}
+                    onViewTransactions={(clientId) =>
+                      setSelectedTransactionClientId(clientId)
+                    }
+                    setSelectedTransactionClientId = {setSelectedTransactionClientId}
                     onEdit={(client) => {
                       setSelectedClient(client);
                       setShowFnfForm(true);
@@ -349,6 +385,7 @@ function FullandFinalSettlement() {
                   {/* <th className="p-3 text-left">Calling No</th> */}
                   {/* <th className="p-3 text-left">Email</th> */}
                   <th className="p-3 text-left">Stay Type</th>
+                  <th className="p-3 text-left">DOJ</th>
                   <th className="p-3 text-left">NSD</th>
                   <th className="p-3 text-left">NLD</th>
                   <th className="p-3 text-left">CVD</th>
@@ -356,7 +393,9 @@ function FullandFinalSettlement() {
                   <th className="p-3 text-left">Current Due</th>
                   <th className="p-3 text-left">Bank Details</th>
                   <th className="p-3 text-left">F & F Amount</th>
-                  {/* <th className="p-3 text-left">Remarks</th> */}
+                  {isAdmin && (
+                    <th className="p-3 text-left">Info</th>
+                  )}
                   {/* <th className="p-3 text-left">Total Receivable</th>
                                     <th className="p-3 text-left">Total Received</th>
                                     <th className="p-3 text-left">Current Due</th>
@@ -472,15 +511,14 @@ function FullandFinalSettlement() {
 
                           <td className="p-3 text-center">
                             <span
-                              className={`px-2.5 py-1 rounded-full text-md font-semibold ${
-                                item.bookingType === "Daily"
-                                  ? " text-indigo-700"
-                                  : item.stayType === "P. Booked"
-                                    ? " text-emerald-700"
-                                    : item.stayType === "T. Booked"
-                                      ? " text-amber-700"
-                                      : " text-gray-700"
-                              }`}
+                              className={`px-2.5 py-1 rounded-full text-md font-semibold ${item.bookingType === "Daily"
+                                ? " text-indigo-700"
+                                : item.stayType === "P. Booked"
+                                  ? " text-emerald-700"
+                                  : item.stayType === "T. Booked"
+                                    ? " text-amber-700"
+                                    : " text-gray-700"
+                                }`}
                             >
                               {item.bookingType === "Daily"
                                 ? "Daily"
@@ -488,6 +526,11 @@ function FullandFinalSettlement() {
                             </span>
                           </td>
 
+                          <td className="p-3">
+                            {item.clientDoj
+                              ? formatDate(item.clientDoj)
+                              : "-"}
+                          </td>
                           <td className="p-3">
                             {item.noticeStartDate
                               ? formatDate(item.noticeStartDate)
@@ -537,17 +580,43 @@ function FullandFinalSettlement() {
                             </div>
                           </td>
                           <td
-                            className={`p-3 ${
-                              Number(fnfHistory.fnfAmount) < 0
-                                ? "text-red-600 font-semibold"
-                                : "text-green-600 font-semibold"
-                            }`}
+                            className={`p-3 ${Number(fnfHistory.fnfAmount) < 0
+                              ? "text-red-600 font-semibold"
+                              : "text-green-600 font-semibold"
+                              }`}
                           >
-                            ₹ {fnfHistory.fnfAmount || 0}
+                            {isAdmin && !fnfAgreements[item._id] ? (
+                              <span className="text-xs font-medium text-orange-600">
+                                Awaiting Confirmation
+                              </span>
+                            ) : (
+                              <span
+                                className={`font-semibold ${Number(fnfHistory.fnfAmount) < 0
+                                  ? "text-red-600"
+                                  : "text-green-600"
+                                  }`}
+                              >
+                                ₹ {fnfHistory.fnfAmount || 0}
+                              </span>
+                            )}
                           </td>
                           {/* <td className="p-3">
                                                     {fnfHistory.remarks || "-"}
                                                 </td> */}
+                          {showActions && (
+                            <td className=" sticky right-0 bg-white">
+                              {canEditFnf && isAdmin && (
+                                <button
+                                  type="button"
+                                  title="View Bank Transactions"
+                                  onClick={() => setSelectedTransactionClientId(item._id)}
+                                  className="flex h-8 w-8 items-center justify-center rounded-lg  text-gray-600 hover:bg-blue-50"
+                                >
+                                  <ReceiptText size={17} />
+                                </button>
+                              )}
+                            </td>
+                          )}
                           {showActions && (
                             <td className=" sticky right-0 bg-white">
                               {canEditFnf && (
@@ -620,6 +689,156 @@ function FullandFinalSettlement() {
         resetTrigger={resetTrigger}
         initialFilters={filters}
       />
+
+
+      {selectedTransactionClientId && (
+        <div className="fixed inset-0 z-[9999] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-3">
+          <div className="flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-w-4xl sm:rounded-xl">
+
+            {/* Header */}
+            <div className="flex shrink-0 items-center justify-between border-b bg-white px-4 py-3 sm:px-5 sm:py-4">
+              <div>
+                <h2 className="text-base font-bold text-gray-800 sm:text-lg">
+                  Bank Transactions
+                </h2>
+                <p className="mt-0.5 text-xs text-gray-500 sm:text-sm">
+                  Total Transactions: {bankTransaction?.count || 0}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedTransactionClientId(null)}
+                className="rounded-full bg-gray-100 p-2 text-gray-600 hover:bg-red-50 hover:text-red-600"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-gray-50 p-3 sm:p-4">
+
+              {isTransactionLoading ? (
+                <div className="py-12 text-center text-sm text-gray-500">
+                  Loading transactions...
+                </div>
+              ) : transactionList.length > 0 ? (
+                <>
+                  {/* Mobile Transaction Cards */}
+                  <div className="space-y-3 sm:hidden">
+                    {transactionList.map((transaction, index) => (
+                      <div
+                        key={index}
+                        className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm"
+                      >
+                        <div className="mb-3 flex items-center justify-between">
+                          <span className="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-600">
+                            Transaction #{index + 1}
+                          </span>
+                          <span className="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-bold text-gray-600">
+                             Value Date : { formatDate (transaction.valueDate)|| "-"}
+                          </span>
+
+                          <span className="text-xs font-medium text-gray-400">
+                            {transaction.account || "-"}
+                          </span>
+                        </div>
+
+                        <p className="mb-3 break-words text-sm leading-5 text-gray-700">
+                          {transaction.narration || "-"}
+                        </p>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="rounded-lg bg-green-50 p-2.5">
+                            <p className="text-[10px] font-semibold uppercase text-green-700">
+                              Deposit
+                            </p>
+                            <p className="mt-1 break-words text-sm font-bold text-green-700">
+                              ₹{Number(transaction.deposit || 0).toLocaleString("en-IN")}
+                            </p>
+                          </div>
+
+                          {/* <div className="rounded-lg bg-red-50 p-2.5">
+                      <p className="text-[10px] font-semibold uppercase text-red-700">
+                        Withdrawal
+                      </p>
+                      <p className="mt-1 break-words text-sm font-bold text-red-700">
+                        ₹{Number(transaction.withdrawal || 0).toLocaleString("en-IN")}
+                      </p>
+                    </div> */}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden overflow-auto rounded-lg border h-[40vh] bg-white sm:block">
+                    <table className="w-full min-w-[650px] text-sm">
+                      <thead className="sticky top-0 bg-gray-100">
+                        <tr>
+                          <th className="p-3 text-left">#</th>
+                          <th className="p-3 text-left">Account</th>
+                          <th className="p-3 text-left">Narration</th>
+                          <th className="p-3 text-right">Deposit</th>
+                          <th className="p-3 text-right">Value Date</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {transactionList.map((transaction, index) => (
+                          <tr key={index} className="border-b hover:bg-gray-50">
+                            <td className="p-3">{index + 1}</td>
+                            <td className="p-3 font-semibold">
+                              {transaction.account || "-"}
+                            </td>
+                            <td className="max-w-md break-words p-3">
+                              {transaction.narration || "-"}
+                            </td>
+                            <td className="p-3 text-right font-semibold text-green-600">
+                              ₹{Number(transaction.deposit || 0).toLocaleString("en-IN")}
+                            </td>
+                            <td className="p-3 text-right font-semibold">
+                              {formatDate(transaction.valueDate || 0).toLocaleString("en-IN")}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-xl bg-white py-12 text-center text-sm text-gray-500">
+                  No transactions found for this client.
+                </div>
+              )}
+            </div>
+
+            {/* Fixed Footer */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-5">
+              <p className="text-xs text-gray-500">
+                {fnfAgreements[selectedTransactionClientId]
+                  ? "Client confirmation saved"
+                  : "Confirm after verifing"}
+              </p>
+
+              <button
+                type="button"
+                disabled={!!fnfAgreements[selectedTransactionClientId]}
+                onClick={() =>
+                  handleClientAgreement(selectedTransactionClientId)
+
+                }
+                className="theme-btn shrink-0 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {fnfAgreements[selectedTransactionClientId]
+                  ? " Agreed ✓"
+                  : " Agreed ?"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </>
   );
 }

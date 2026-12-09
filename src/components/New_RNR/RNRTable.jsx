@@ -131,20 +131,20 @@ const RNRTable = () => {
         value: filters.propertyCode || filters.propertyId,
       });
     }
-if (filters.fnfStatus) {
+    if (filters.fnfStatus) {
       labels.push({
         key: "fnfStatus",
         title: "FNF Status",
         value: filters.fnfStatus,
       });
     }
- if (filters.sortByCurrentDues) {
-   labels.push({
-     key: "sortByCurrentDues",
-     title: "Sort",
-     value: "Current Dues: Highest First",
-   });
- }
+    if (filters.sortByCurrentDues) {
+      labels.push({
+        key: "sortByCurrentDues",
+        title: "Sort",
+        value: "Current Dues: Highest First",
+      });
+    }
     if (filters.clientDojFrom || filters.clientDojTo) {
       labels.push({
         key: "clientDoj",
@@ -202,13 +202,13 @@ if (filters.fnfStatus) {
 
     return labels;
   }, [filters]);
-const hasActiveFilters = useMemo(() => {
-  return Object.entries(filters).some(([key, value]) => {
-    if (key === "sortByCurrentDues") return value === true;
+  const hasActiveFilters = useMemo(() => {
+    return Object.entries(filters).some(([key, value]) => {
+      if (key === "sortByCurrentDues") return value === true;
 
-    return value !== "" && value !== null && value !== undefined;
-  });
-}, [filters]);
+      return value !== "" && value !== null && value !== undefined;
+    });
+  }, [filters]);
   const [resetTrigger, setResetTrigger] = useState(0);
   const [editingVacation, setEditingVacation] = useState(null);
   const [isVacationModalOpen, setIsVacationModalOpen] = useState(false);
@@ -296,7 +296,7 @@ const hasActiveFilters = useMemo(() => {
 
   useEffect(() => {
     const handleOutsideClick = () => {
-      
+
     };
 
     document.addEventListener("click", handleOutsideClick);
@@ -409,14 +409,14 @@ const hasActiveFilters = useMemo(() => {
                 {(hasActiveFilters ||
                   fnfClosedFilter ||
                   fnfCancelledFilter) && (
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-red-500 hover:bg-gray-50 lg:flex-none"
-                  >
-                    Reset
-                  </button>
-                )}
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm text-red-500 hover:bg-gray-50 lg:flex-none"
+                    >
+                      Reset
+                    </button>
+                  )}
 
                 <button
                   type="button"
@@ -480,7 +480,13 @@ const hasActiveFilters = useMemo(() => {
                       Sr No.
                     </th> */}
 
-                      <th className="p-3 text-start whitespace-nowrap">
+                      <th className="
+        sticky left-0 z-30
+        bg-gray-100
+        p-3 text-center
+        w-[50px] min-w-[50px]
+        shadow-[2px_0_4px_-2px_rgba(0,0,0,0.2)]
+      ">
                         Property Code
                       </th>
                       <th className="p-3 text-start whitespace-nowrap">
@@ -521,7 +527,13 @@ const hasActiveFilters = useMemo(() => {
                       <th className="p-3 text-start whitespace-nowrap">
                         Current Due
                       </th>
-                      <th className="p-3 text-center whitespace-nowrap">
+                      <th className="
+      sticky right-0 z-30
+      bg-gray-100
+      p-3 text-center
+      w-[150px] min-w-[150px]
+      shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.2)]
+    ">
                         Comment
                       </th>
 
@@ -601,7 +613,7 @@ const hasActiveFilters = useMemo(() => {
                               {/* Status */}
 
                               {/* Property */}
-                              <td className="p-3">
+                              <td className="sticky left-0  bg-white p-3 text-center w-[50px] min-w-[50px]">
                                 {item.propertyId?.propertyCode || "-"}
                               </td>
 
@@ -662,15 +674,14 @@ const hasActiveFilters = useMemo(() => {
                               {/* stay type */}
                               <td className="p-3 text-center">
                                 <span
-                                  className={`px-2.5 py-1 rounded-full text-md font-semibold ${
-                                    item.bookingType === "Daily"
+                                  className={`px-2.5 py-1 rounded-full text-md font-semibold ${item.bookingType === "Daily"
                                       ? " text-indigo-700"
                                       : item.stayType === "P. Booked"
                                         ? " text-emerald-700"
                                         : item.stayType === "T. Booked"
                                           ? " text-amber-700"
                                           : " text-gray-700"
-                                  }`}
+                                    }`}
                                 >
                                   {item.bookingType === "Daily"
                                     ? "Daily"
@@ -742,13 +753,12 @@ const hasActiveFilters = useMemo(() => {
                               </td>
 
                               <td
-                                className={`p-3 ${
-                                  Number(
-                                    item?.latestRentHistory?.currentDue || 0,
-                                  ) < 0
+                                className={`p-3 ${Number(
+                                  item?.latestRentHistory?.currentDue || 0,
+                                ) < 0
                                     ? "text-green-600"
                                     : "text-red-600"
-                                }`}
+                                  }`}
                               >
                                 ₹
                                 {Number(
@@ -756,7 +766,7 @@ const hasActiveFilters = useMemo(() => {
                                 ).toLocaleString("en-IN")}
                               </td>
 
-                              <td className="p-3">
+                              <td className="sticky right-0  bg-white p-3 w-[150px] min-w-[150px]">
                                 <div className="flex items-center gap-2">
                                   {/* Comments */}
                                   <div className="relative group flex-1 min-w-0">

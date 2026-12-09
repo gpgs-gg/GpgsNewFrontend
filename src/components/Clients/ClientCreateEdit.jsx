@@ -360,7 +360,7 @@ const ClientCreateEdit = () => {
 
                             <p className="text-sm text-gray-500">
                                 {clientId
-                                    ? "Update existing Cleint details"
+                                    ? "Update existing Client details"
                                     : "Create and manage PG clents"}
                             </p>
                         </div>

@@ -62,3 +62,17 @@ export const useFnFnadNoticeData = ({
     placeholderData: keepPreviousData,
   });
 };
+
+
+const getTransationDetails = async (id) => {
+  const response = await apiClient.get(`/bank/client/${id}`);
+  return response.data;
+};
+
+export const useTransationDetails = (id) => {
+  return useQuery({
+    queryKey: ["bank-transaction", id],
+    queryFn: () => getTransationDetails(id),
+    enabled: !!id,
+  });
+};

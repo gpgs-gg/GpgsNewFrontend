@@ -1083,7 +1083,7 @@ Description: ${description || ""}`;
                 <h3 className="font-semibold text-lg mb-1">Work Log History</h3>
 
                 <div className="flex-1 overflow-y-auto">
-                  {singleTicket?.data?.workLogs
+                {(singleTicket?.data?.workLogs || [])
                     .slice()
                     .reverse()
                     .map((log) => {

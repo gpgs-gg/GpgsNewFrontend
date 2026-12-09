@@ -117,43 +117,43 @@ const PropertiesTable = () => {
   const { mutate: createPropertySequence, isPending: sequenceLoading } =
     useCreatePropertySequenceData();
   // One State for Filter chips
-const filterLabels = useMemo(() => {
-  const labels = [];
+  const filterLabels = useMemo(() => {
+    const labels = [];
 
-  if (filters.propertyId) {
-    labels.push({
-      key: "propertyId",
-      title: "Property",
-      value: filters.propertyCode || filters.propertyId,
-    });
-  }
+    if (filters.propertyId) {
+      labels.push({
+        key: "propertyId",
+        title: "Property",
+        value: filters.propertyCode || filters.propertyId,
+      });
+    }
 
-  if (filters.propertyLocation) {
-    labels.push({
-      key: "propertyLocation",
-      title: "Location",
-      value: filters.propertyLocation,
-    });
-  }
+    if (filters.propertyLocation) {
+      labels.push({
+        key: "propertyLocation",
+        title: "Location",
+        value: filters.propertyLocation,
+      });
+    }
 
-  if (filters.bedCount) {
-    labels.push({
-      key: "bedCount",
-      title: "Beds",
-      value: filters.bedCount,
-    });
-  }
+    if (filters.bedCount) {
+      labels.push({
+        key: "bedCount",
+        title: "Beds",
+        value: filters.bedCount,
+      });
+    }
 
-  if (filters.status) {
-    labels.push({
-      key: "status",
-      title: "Status",
-      value: filters.status,
-    });
-  }
+    if (filters.status) {
+      labels.push({
+        key: "status",
+        title: "Status",
+        value: filters.status,
+      });
+    }
 
-  return labels;
-}, [filters]);
+    return labels;
+  }, [filters]);
   const hasActiveFilters = useMemo(() => {
     return Object.values(filters).some(
       (value) => value !== "" && value !== null && value !== undefined,
@@ -307,7 +307,7 @@ const filterLabels = useMemo(() => {
         <div className="bg-white rounded-xl border shadow-sm overflow-hidden flex flex-col h-[75vh]">
           {/* SEARCH */}
 
-       {/* SEARCH, FILTER CHIPS AND FILTER BUTTONS */}
+          {/* SEARCH, FILTER CHIPS AND FILTER BUTTONS */}
           <div className="border-b border-gray-300 px-3 py-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-3">
               {/* SEARCH */}

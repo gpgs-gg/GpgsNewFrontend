@@ -88,6 +88,12 @@ const PropertyCreateEdit = () => {
   const [existingPhoto, setExistingPhoto] = useState([]);
   const [existingAgreementFiles, setExistingAgreementFiles] = useState([]);
   const [showVendorPassword, setShowVendorPassword] = useState(false);
+  const agreementStartDate = watch("agreement.agreementStartDate");
+  const agreementEndDate = watch("agreement.agreementEndDate");
+
+  const hasAgreementAttachment =
+    existingAgreementFiles.some((file) => file?.trim()) ||
+    agreementFiles.length > 0;
   useEffect(() => {
     const property = singlePropertyData?.data;
     if (!property) return;
@@ -973,6 +979,12 @@ const PropertyCreateEdit = () => {
             <Controller
               name="agreement.agreementStartDate"
               control={control}
+              rules={{
+                validate: (value) =>
+                  !hasAgreementAttachment ||
+                  value ||
+                  "Agreement Start Date is required when attachment is added",
+              }}
               render={({ field }) => (
                 <div
                   className={`datepicker-group ${
@@ -989,6 +1001,11 @@ const PropertyCreateEdit = () => {
                     dateFormat="dd MMM yyyy"
                     className="custom-datepicker"
                   />
+                  {errors.agreement?.agreementStartDate && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.agreement.agreementStartDate.message}
+                    </p>
+                  )}
                 </div>
               )}
             />
@@ -996,6 +1013,12 @@ const PropertyCreateEdit = () => {
             <Controller
               name="agreement.agreementEndDate"
               control={control}
+              rules={{
+                validate: (value) =>
+                  !hasAgreementAttachment ||
+                  value ||
+                  "Agreement End Date is required when attachment is added",
+              }}
               render={({ field }) => (
                 <div
                   className={`datepicker-group ${
@@ -1010,6 +1033,11 @@ const PropertyCreateEdit = () => {
                     dateFormat="dd MMM yyyy"
                     className="custom-datepicker"
                   />
+                  {errors.agreement?.agreementEndDate && (
+                    <p className="mt-1 text-xs text-red-500">
+                      {errors.agreement.agreementEndDate.message}
+                    </p>
+                  )}
                 </div>
               )}
             />

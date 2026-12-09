@@ -316,6 +316,27 @@ if (filters.sortByAlphanumeric) {
     }
   };
 
+
+const getBedAging = (item) => {
+    const vacatingDate = item?.client?.clientVacatingDate;
+
+    if (!vacatingDate) return "-";
+
+    const vacating = new Date(vacatingDate);
+    const today = new Date();
+
+    vacating.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+
+    const diffDays = Math.floor((today - vacating) / (1000 * 60 * 60 * 24));
+
+    // Future vacating date
+    if (diffDays < 0) return "0";
+
+    return `${diffDays}`;
+  };
+
+
   return (
     <>
       <div className="space-y-5">
@@ -495,6 +516,9 @@ if (filters.sortByAlphanumeric) {
                     <th className="p-3 text-center whitespace-nowrap">
                       Available From
                     </th>
+                    <th className="p-3 text-center whitespace-nowrap">
+                    Aging
+                    </th>
 
                     <th className="p-3 text-center whitespace-nowrap">CVD</th>
 
@@ -623,7 +647,12 @@ if (filters.sortByAlphanumeric) {
                             <td className="p-3 text-center">
                               {getBedAvailableFrom(item)}
                             </td>
-
+                            {/* Bed Aging */}
+                            <td className="p-3 text-center">
+                              <span className="inline-flex items-center rounded-md bg-gray-100 px-2.5 py-1 text-sm font-medium text-gray-700">
+                                {getBedAging(item)}
+                              </span>
+                            </td>
                             {/* CVD */}
                             <td className="p-3 text-center">
                               {item.client?.clientVacatingDate

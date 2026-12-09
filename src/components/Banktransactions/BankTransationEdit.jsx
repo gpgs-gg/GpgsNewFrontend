@@ -19,6 +19,7 @@ import {
 } from "../Options/services";
 import { useCurrentUser } from "../../auth/services";
 import CreatableSelect from "react-select/creatable";
+import { useAuth } from "../../context/authContext";
 const BankTransactionEdit = () => {
     const navigate = useNavigate();
     const { account, id } = useParams();
@@ -28,7 +29,9 @@ const BankTransactionEdit = () => {
     "expensecategory",
     "expensetype",
   ]);
-
+  
+  const { user } = useAuth();
+  const isAdmin = user?.role?.toLowerCase() === "admin";
   // Get Expense Category master record
   const { data: expenseCategoryMasterResponse } = useMasterData({
     page: 1,
@@ -338,6 +341,7 @@ const BankTransactionEdit = () => {
                                     ₹ {Number(transaction.deposit || 0).toLocaleString("en-IN")}
                                 </p>
                             </div>
+                            {isAdmin && (
                             <div>
                                 <p className="text-[11px] text-gray-600 uppercase tracking-wide mb-1">
                                     Mapped
@@ -370,6 +374,7 @@ const BankTransactionEdit = () => {
                                     {watch("isMapped") ? "Yes" : "No"}
                                 </span>
                             </div>
+                            )}
                             {transaction?.assignee && (
                                 <div>
                                     <p className="text-[11px] text-gray-600 uppercase tracking-wide mb-1">

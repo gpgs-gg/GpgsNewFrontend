@@ -28,6 +28,7 @@ import {
 import { useCreateAttendanceRequest } from "./services/index";
 import EmployeeAttendanceRequestModal from "./AttendanceRequestForm";
 import MyAttendanceRequestsModal from "./MyAttendanceRequestsModal";
+
 const CheckinOut = () => {
   // ======================================================
   // STATE
@@ -52,7 +53,7 @@ const CheckinOut = () => {
   const [isOpeningCamera, setIsOpeningCamera] = useState(false);
   const [selectedAttendance, setSelectedAttendance] = useState(null);
   const [showMyRequests, setShowMyRequests] = useState(false);
-
+const [showEarlyCheckoutModal, setShowEarlyCheckoutModal] = useState(false);
   const createRequestMutation = useCreateAttendanceRequest();
 
   // Preserve the date portion without timezone shifts
@@ -208,6 +209,12 @@ const CheckinOut = () => {
   const liveWorkedSeconds = getLiveWorkedSeconds();
 
   const liveWorkedMinutes = Math.floor(liveWorkedSeconds / 60);
+  // HALF DAY COMPLETE CONDITION
+  const isHalfDayComplete =
+    hasCheckedIn &&
+    !hasCheckedOut &&
+    liveWorkedSeconds >= halfDayWorkingMinutes * 60 &&
+    liveWorkedSeconds < requiredWorkingMinutes * 60;
 
   // ======================================================
   // REMAINING WORKING TIME
@@ -363,7 +370,23 @@ const CheckinOut = () => {
       year: "numeric",
     });
   };
+const handleCheckOutClick = () => {
+    if (!hasCheckedIn || hasCheckedOut || isAttendanceProcessing) return;
 
+    // Working hours incomplete असल्यास confirmation दाखवा
+    if (liveWorkedSeconds < requiredWorkingMinutes * 60) {
+      setShowEarlyCheckoutModal(true);
+      return;
+    }
+
+    // Working hours complete असल्यास direct checkout
+    openCamera("check-out");
+  };
+
+  const confirmEarlyCheckout = () => {
+    setShowEarlyCheckoutModal(false);
+    openCamera("check-out");
+  };
   // ======================================================
   // CAMERA
   // ======================================================
@@ -676,7 +699,7 @@ const downloadSalarySlip = (salary) => {
 
       const actualPresentDays = Number(salary.totalPresentDays || 0);
 
-      const weeklyOffDays = salary.paidLeaveDays - salary.publicHolidayDays;
+      const weeklyOffDays = salary.paidLeaveDays;
 
       const publicHolidayDays = Number(salary.publicHolidayDays || 0);
 
@@ -1788,6 +1811,10 @@ const downloadSalarySlip = (salary) => {
                 <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                   Completed
                 </span>
+                ) : isHalfDayComplete ? (
+                <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-700">
+                  Half Day Complete
+                </span>
               ) : hasCheckedIn ? (
                 <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
                   Working
@@ -1933,7 +1960,7 @@ const downloadSalarySlip = (salary) => {
               <button
                 type="button"
                 disabled={!hasCheckedIn || hasCheckedOut || isCheckingOut}
-                onClick={() => openCamera("check-out")}
+                onClick={handleCheckOutClick}
                 className="group mt-2 flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3.5 font-semibold text-white shadow-sm transition-all hover:bg-orange-600 hover:shadow-md disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
               >
                 {isCheckingOut ? (
@@ -2409,6 +2436,85 @@ const downloadSalarySlip = (salary) => {
           onClose={() => setSelectedAttendance(null)}
           onSubmit={handleAttendanceRequestSubmit}
         />
+      )}
+      {/* EARLY CHECKOUT CONFIRMATION MODAL */}
+      {showEarlyCheckoutModal && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+            {/* HEADER */}
+            <div className="border-b border-orange-100 bg-orange-50 px-5 py-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-orange-100">
+                  <FaClock className="text-xl " />
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">
+                    Early Check-Out
+                  </h3>
+                  <p className="text-xs ">Working hours incomplete</p>
+                </div>
+              </div>
+            </div>
+
+            {/* BODY */}
+            <div className="p-5">
+              <p className="text-sm leading-6 text-gray-600">
+                Your required working hours are not completed yet. Are you sure
+                you want to check out now?
+              </p>
+
+              {/* WORKING HOURS DETAILS */}
+              {/* <div className="mt-4 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Worked Hours</span>
+                  <span className="font-semibold text-gray-800">
+                    {formatRemainingTime(liveWorkedSeconds)}
+                  </span>
+                </div>
+
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Required Hours</span>
+                  <span className="font-semibold text-gray-800">
+                    {requiredWorkingHours} Hours
+                  </span>
+                </div>
+
+                <div className="flex justify-between border-t border-gray-200 pt-3 text-sm">
+                  <span className="font-medium text-orange-600">
+                    Remaining Hours
+                  </span>
+                  <span className="font-bold text-orange-600">
+                    {formatRemainingTime(remainingSeconds)}
+                  </span>
+                </div>
+              </div> */}
+
+              {/* <p className="mt-4 text-center text-xs text-gray-500">
+                Do you still want to proceed with check-out?
+              </p> */}
+
+              {/* ACTION BUTTONS */}
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowEarlyCheckoutModal(false)}
+                  className="rounded-xl border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+                >
+                  No, Cancel
+                </button>
+
+                <button
+                  type="button"
+                  onClick={confirmEarlyCheckout}
+                  className="rounded-xl bg-orange-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-orange-600"
+                >
+                  Yes, Check Out
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
