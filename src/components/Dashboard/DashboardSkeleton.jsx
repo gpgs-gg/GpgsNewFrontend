@@ -5,13 +5,11 @@ const Skeleton = ({ className = "" }) => (
 );
 
 export const DashboardCardSkeleton = ({ count = 1 }) => (
-  <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
     {Array.from({ length: count }).map((_, index) => (
       <div
         key={index}
-        className={`w-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${
-          index === 1 ? "md:col-span-2" : ""
-        }`}
+        className="w-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
       >
         <div className="flex items-center gap-3">
           <Skeleton className="h-10 w-10 rounded-lg" />

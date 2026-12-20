@@ -29,6 +29,7 @@ import usePersistedFilters from "../hooks/usePersistedFilters";
 import { useAuthorization } from "../../context/AuthorizationContext";
 import { useAuth } from "../../context/authContext";
 import NewBookingMobileCard from "./NewBookingMobileCard";
+import Swal from "sweetalert2";
 const NewBookingTable = () => {
   const [search, setSearch] = useState("");
   const [todayBookings, setTodayBookings] = useState(() => {
@@ -535,48 +536,62 @@ const NewBookingTable = () => {
   const userName =
     user?.Name || user?.name || user?.fullName || user?.username || "System";
     
-  const handleStatusToggle = (item) => {
-    if (!canEditBooking) {
-      toast.dismiss();
-      toast.error("You don't have permission to Update Status");
-      return;
-    }
 
-    if (item.status === "Booked" && item.loginEnabled) {
-      toast.dismiss();
-      toast.error(
-        "This booking cannot be marked as Not Booked because the client's payment has already been verified.",
-      );
+const handleStatusToggle = (item) => {
+  if (!canEditBooking) {
+    toast.dismiss();
+    toast.error("You don't have permission to Update Status");
+    return;
+  }
 
-      return;
-    }
-
-    updateNewBookingForBooked(
-      {
-        id: item._id,
-        data: {
-          status: item.status === "Booked" ? "Not Booked" : "Booked",
-          user: userName,
-        },
-      },
-      {
-        onSuccess: (response) => {
-          toast.dismiss();
-          toast.success(
-            response?.message ||
-            response?.data?.message ||
-            "Status updated successfully",
-          );
-        },
-        onError: (error) => {
-          toast.dismiss();
-          toast.error(
-            error?.response?.data?.message || "Failed to update status",
-          );
-        },
-      },
+  if (item.status === "Booked" && item.loginEnabled) {
+    toast.dismiss();
+    toast.error(
+      "This booking cannot be marked as Not Booked because the client's payment has already been verified.",
     );
-  };
+    return;
+  }
+
+  Swal.fire({
+    title: "Are you sure?",
+    text: "Have you confirmed that the client's payment is done?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#16a34a",
+    cancelButtonColor: "#6b7280",
+    confirmButtonText: "Yes, Update Status",
+    cancelButtonText: "Cancel",
+  }).then((result) => {
+    if (result.isConfirmed) {
+      updateNewBookingForBooked(
+        {
+          id: item._id,
+          data: {
+            status: item.status === "Booked" ? "Not Booked" : "Booked",
+            user: userName,
+          },
+        },
+        {
+          onSuccess: (response) => {
+            toast.dismiss();
+            toast.success(
+              response?.message ||
+                response?.data?.message ||
+                "Status updated successfully",
+            );
+          },
+          onError: (error) => {
+            toast.dismiss();
+            toast.error(
+              error?.response?.data?.message || "Failed to update status",
+            );
+          },
+        },
+      );
+    }
+  });
+};
+
 
   return (
     <>

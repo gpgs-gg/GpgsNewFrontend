@@ -271,25 +271,26 @@ const PermissionCreateEdit = () => {
             HEADER
         ================================================= */}
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-4 py-2 md:py-6">
-          <div className="grid grid-cols-1 md:grid-cols-3">
-            <div>
+       <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 sm:px-4 py-3 md:py-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 items-center">
+            {/* Heading */}
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <ShieldCheck size={24} className="text-accent-slate-800" />
+                <ShieldCheck
+                  size={24}
+                  className="text-accent-slate-800 shrink-0"
+                />
 
-                <h1 className="text-2xl font-bold">
+                <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">
                   {employeeId
                     ? "Update Employee Permissions"
                     : "Create Employee Permissions"}
                 </h1>
               </div>
-
-              {/* <p className="text-sm text-gray-500">
-                Manage employee module access and actions
-              </p> */}
             </div>
-            {/* employee */}
-            <div className="px-2">
+
+            {/* Employee */}
+            <div className="px-0 sm:px-2 min-w-0">
               <div className="form-group">
                 <input
                   type="text"
@@ -306,55 +307,13 @@ const PermissionCreateEdit = () => {
                 <label className="form-label required-label">Employee</label>
               </div>
             </div>
-            {/* <div className="">
-              <Controller
-                name="employeeId"
-                control={control}
-                rules={{
-                  required: "Please select employee",
-                }}
-                render={({ field }) => (
-                  <div>
-                    <div
-                      className={`select-group ${field.value ? "has-value" : ""}`}
-                    >
-                      <label className="select-label required-label">
-                        Employee
-                      </label>
 
-                      <Select
-                        value={
-                          employeeOptions.find(
-                            (option) => option.value === field.value,
-                          ) || null
-                        }
-                        onChange={(option) =>
-                          field.onChange(option?.value || "")
-                        }
-                        options={employeeOptions}
-                        isClearable
-                        isSearchable
-                        isDisabled={!!employeeId}
-                        placeholder=""
-                        styles={selectStyles}
-                      />
-                    </div>
-
-                    {errors.employeeId && (
-                      <p className="mt-1 text-xs text-red-500">
-                        {errors.employeeId.message}
-                      </p>
-                    )}
-                  </div>
-                )}
-              />
-            </div> */}
-            {/* save permission */}
-            <div className="flex justify-end gap-5">
+            {/* Save Permission Buttons */}
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 w-full xl:w-auto">
               <button
                 type="button"
                 onClick={() => window.history.back()}
-                className="border border-gray-600 hover:bg-gray-700 hover:text-white px-6 py-2 rounded-lg font-medium"
+                className="w-full sm:w-auto border border-gray-600 hover:bg-gray-700 hover:text-white px-3 sm:px-5 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg font-medium transition"
               >
                 Cancel
               </button>
@@ -362,7 +321,7 @@ const PermissionCreateEdit = () => {
               <button
                 type="submit"
                 disabled={isProcessing}
-                className="theme-btn text-white px-5 py-2 rounded-lg hover:bg-gray-700"
+                className="w-full sm:w-auto theme-btn text-white px-3 sm:px-5 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg hover:bg-gray-700 transition"
               >
                 {isProcessing ? (
                   <>

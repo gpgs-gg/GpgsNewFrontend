@@ -17,6 +17,7 @@ const SalaryEdit = () => {
 
   const { register, handleSubmit, reset, watch } = useForm({
     defaultValues: {
+      generateSalarySlip: true, // Checked by default
       paidLeaveDays: 0,
       publicHolidayDays: 0,
       monthlySalary: 0,
@@ -97,6 +98,7 @@ const SalaryEdit = () => {
     // reset() replaces the complete RHF form state with API data.
     // This is better than manually calling setValue() for every field.
     reset({
+      generateSalarySlip: salary.generateSalarySlip ?? true,
       paidLeaveDays: salary.paidLeaveDays ?? 0,
       publicHolidayDays: salary.publicHolidayDays ?? 0,
       monthlySalary: salary.monthlySalary ?? 0,
@@ -401,7 +403,7 @@ const SalaryEdit = () => {
     const payload = {
       month,
       year,
-
+      generateSalarySlip: formData.generateSalarySlip === true,
       paidLeaveDays: Number(formData.paidLeaveDays) || 0,
       publicHolidayDays: Number(formData.publicHolidayDays) || 0,
       monthlySalary: Number(formData.monthlySalary) || 0,
@@ -476,8 +478,8 @@ const SalaryEdit = () => {
 
           toast.error(
             error?.response?.data?.message ||
-              error?.message ||
-              "Failed to update salary",
+            error?.message ||
+            "Failed to update salary",
           );
         },
       },
@@ -513,26 +515,27 @@ const SalaryEdit = () => {
             HEADER
         ============================================================ */}
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-4 py-3">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 sm:px-4 py-3">
+          <div className="flex flex-col gap-4">
+            {/* Header: Back button + Employee details */}
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() =>
                   navigate(`/salary/all?month=${month}&year=${year}`)
                 }
-                className="p-2 rounded-lg border border-gray-300 hover:bg-gray-100 transition"
+                className="shrink-0 p-2 rounded-lg border border-gray-300 hover:bg-gray-100 transition"
                 title="Back"
               >
                 <ArrowLeft size={20} />
               </button>
 
-              <div>
-                <h1 className="text-2xl font-bold text-gray-800">
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
                   Edit Salary
                 </h1>
 
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-500 truncate">
                   {salary?.employeeName ||
                     salary?.employee?.employeeName ||
                     "Employee"}{" "}
@@ -541,26 +544,26 @@ const SalaryEdit = () => {
               </div>
             </div>
 
+            {/* Salary Period */}
             <div className="text-sm text-gray-500">
               Salary Period:{" "}
               <span className="font-medium text-gray-700">
-                {" "}
                 {new Date(year, month - 1).toLocaleString("en-US", {
                   month: "long",
                 })}{" "}
                 - {year}
               </span>
             </div>
-            {/* update salary button  */}
 
-            <div className="flex gap-3">
+            {/* Action Buttons */}
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() =>
                   navigate(`/salary/all?month=${month}&year=${year}`)
                 }
                 disabled={isPending}
-                className="border border-gray-600 hover:bg-gray-700 hover:text-white px-6 py-2 rounded-lg font-medium transition"
+                className="w-full sm:w-auto border border-gray-600 hover:bg-gray-700 hover:text-white px-3 sm:px-6 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg font-medium transition"
               >
                 Cancel
               </button>
@@ -568,7 +571,7 @@ const SalaryEdit = () => {
               <button
                 type="submit"
                 disabled={isPending}
-                className="theme-btn text-white px-6 py-2 rounded-lg hover:bg-gray-700"
+                className="w-full sm:w-auto theme-btn text-white px-3 sm:px-6 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg hover:bg-gray-700"
               >
                 {isPending ? "Updating..." : "Update Salary"}
               </button>
@@ -722,6 +725,7 @@ const SalaryEdit = () => {
             leaves, salary and adjustments.
           </p>
         </div>
+
         {/* adjustment and payment */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* ============================================================
@@ -741,11 +745,10 @@ const SalaryEdit = () => {
 
                 {netAdjustment !== 0 && (
                   <div
-                    className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${
-                      netAdjustment > 0
+                    className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${netAdjustment > 0
                         ? "bg-green-50 text-green-700"
                         : "bg-red-50 text-red-700"
-                    }`}
+                      }`}
                   >
                     {netAdjustment > 0 ? "+" : "-"} ₹
                     {Math.abs(netAdjustment).toLocaleString("en-IN")}
@@ -932,23 +935,23 @@ const SalaryEdit = () => {
                     <div className="space-y-2">
                       {formValues.paidAmountDetails?.advanceAmount?.length >
                         0 && (
-                        <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3">
-                          <div className="flex items-center justify-between gap-4">
-                            <p className="text-xs font-medium text-gray-500 whitespace-nowrap">
-                              Paid Amounts
-                            </p>
+                          <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50/60 px-4 py-3">
+                            <div className="flex items-center justify-between gap-4">
+                              <p className="text-xs font-medium text-gray-500 whitespace-nowrap">
+                                Paid Amounts
+                              </p>
 
-                            <p className="text-sm font-semibold text-blue-700 text-right">
-                              {formValues.paidAmountDetails?.advanceAmount
-                                .map(
-                                  (item) =>
-                                    `₹ ${Number(item.amount || 0).toLocaleString("en-IN")}`,
-                                )
-                                .join(" + ")}
-                            </p>
+                              <p className="text-sm font-semibold text-blue-700 text-right">
+                                {formValues.paidAmountDetails?.advanceAmount
+                                  .map(
+                                    (item) =>
+                                      `₹ ${Number(item.amount || 0).toLocaleString("en-IN")}`,
+                                  )
+                                  .join(" + ")}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
                     </div>
                   </div>
                 ) : (
@@ -974,7 +977,28 @@ const SalaryEdit = () => {
                     <label className="form-label"> Enter Amount ₹</label>
                   </div>
 
-                  <div className="form-group">
+
+                  <div className=" border-gray-200">
+                    <label className="flex items-center gap-3 cursor-pointer w-fit">
+                      <input
+                        type="checkbox"
+                        {...register("generateSalarySlip")}
+                        className="w-5 h-5 accent-gray-800 cursor-pointer"
+                      />
+
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">
+                          Generate Salary Slip
+                        </p>
+
+                        <p className="text-xs text-gray-500">
+                          Enable this option to allow salary slip generation.
+                        </p>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div className="form-group col-span-2">
                     <input
                       type="text"
                       {...register(

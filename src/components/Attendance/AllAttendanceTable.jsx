@@ -293,39 +293,44 @@ const userDepartment =
         HEADER
     ================================================== */}
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 py-2">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold uppercase">All Attendance</h1>
+      <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 sm:px-4 py-3">
+        <div className="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-3">
+          {/* Heading */}
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold uppercase">
+              All Attendance
+            </h1>
 
-            <p className="text-sm text-gray-500">
+            <p className="text-xs sm:text-sm text-gray-500">
               View attendance records of all employees
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Action Buttons + Total Records */}
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setRequestsOpen(true)}
-              className="theme-btn text-white px-4 py-2 rounded-lg hover:bg-gray-700"
+              className="theme-btn text-white px-3 sm:px-4 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg hover:bg-gray-700 transition"
             >
               Request
             </button>
+
             <button
               type="button"
               onClick={() => {
                 setSelectedAttendance(null);
                 setRegularizeOpen(true);
               }}
-              className="theme-btn text-white px-4 py-2 rounded-lg hover:bg-gray-700"
+              className="theme-btn text-white px-3 sm:px-4 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg hover:bg-gray-700 transition"
             >
               + Add Attendance
             </button>
 
-            <div className="flex items-center border gap-2 rounded-lg bg-green-50 px-4 py-2">
-              <FaUserClock className="text-green-600" />
+            <div className="flex items-center border gap-2 rounded-lg bg-green-50 px-3 sm:px-4 py-1.5 sm:py-2">
+              <FaUserClock className="text-green-600 shrink-0" />
 
-              <span className="text-sm font-semibold text-gray-700">
+              <span className="text-xs sm:text-sm font-semibold text-gray-700 whitespace-nowrap">
                 Total Records: {totalRecords}
               </span>
             </div>
@@ -341,13 +346,12 @@ const userDepartment =
         {/* ==================================================
           SEARCH + FILTER BAR
       ================================================== */}
-        <div className="px-3 py-2 border-b border-gray-400 flex justify-between gap-3">
+      <div className="px-3 py-3 border-b border-gray-300 flex flex-col lg:flex-row lg:items-center gap-3">
           {/* SEARCH */}
-
-          <div className="relative w-80">
+          <div className="relative w-full lg:w-80 shrink-0">
             <input
               type="text"
-              className="border px-3 py-2 pr-10 rounded-lg w-full"
+              className="border border-gray-300 px-3 py-2 pr-10 rounded-lg w-full text-sm focus:outline-none focus:ring-1 focus:ring-gray-400"
               placeholder="Search employee..."
               value={search}
               onChange={(e) => {
@@ -371,12 +375,11 @@ const userDepartment =
           </div>
 
           {/* FILTER CHIPS */}
-
-          <div className="flex flex-wrap items-center gap-2 flex-1">
+          <div className="  flex flex-wrap items-center gap-2 flex-1 min-w-0">
             {filterLabels.map((filter) => (
               <div
                 key={filter.key}
-                className="group inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm shadow-sm transition-all duration-200 hover:border-slate-300 hover:bg-slate-100"
+                className="group inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm shadow-sm hover:border-slate-300 hover:bg-slate-100"
               >
                 <span className="mr-2 font-medium text-slate-700">
                   {filter.label}
@@ -385,7 +388,7 @@ const userDepartment =
                 <button
                   type="button"
                   onClick={() => removeFilter(filter.key)}
-                  className="flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition-colors duration-200 hover:bg-red-100 hover:text-red-600"
+                  className="flex h-5 w-5 items-center justify-center rounded-full text-slate-400 hover:bg-red-100 hover:text-red-600"
                 >
                   ✕
                 </button>
@@ -393,22 +396,22 @@ const userDepartment =
             ))}
           </div>
 
-          {/* FILTER BUTTON */}
-
-          <div className="flex gap-2">
+          {/* FILTER ACTIONS */}
+          <div className="flex items-center gap-2 shrink-0">
             {filterLabels.length > 0 && (
               <button
                 type="button"
                 onClick={handleReset}
-                className="border border-gray-300 px-4 py-2 rounded-lg text-red-500"
+                className="border border-gray-300 px-3 sm:px-4 py-2 rounded-lg text-red-500 text-sm hover:bg-red-50"
               >
                 Reset
               </button>
             )}
 
             <button
+              type="button"
               onClick={() => setFilterOpen(true)}
-              className="border border-gray-300 px-4 py-2 rounded-lg flex items-center gap-2"
+              className="border border-gray-300 px-3 sm:px-4 py-2 rounded-lg flex items-center gap-2 text-sm hover:bg-gray-50"
             >
               <Filter size={16} />
               Filters
@@ -419,7 +422,7 @@ const userDepartment =
         {/* ==================================================
           TABLE CONTENT
       ================================================== */}
-        <div className="flex-1 overflow-auto">
+       <div className="hidden lg:block flex-1 overflow-auto">
           <table className="min-w-max w-full border-separate border-spacing-0">
             <thead className="sticky top-0 bg-gray-100 z-30">
               <tr>
@@ -726,24 +729,265 @@ const userDepartment =
             )}
           </table>
         </div>
+
+
+        {/* ==================================================
+    MOBILE + TABLET ATTENDANCE CARDS
+================================================== */}
+        <div className="lg:hidden flex-1 overflow-y-auto bg-gray-50 p-3">
+          {isLoading ? (
+            <div className="bg-white rounded-xl border p-3">
+              <TableSkeleton rows={5} columns={2} />
+            </div>
+          ) : attendanceList.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {attendanceList.map((attendance) => {
+                const statusData = getAttendanceStatus(attendance);
+
+                return (
+                  <div
+                    key={attendance._id}
+                    className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
+                  >
+                    {/* CARD HEADER */}
+                    <div className="flex items-start justify-between gap-3 p-3 border-b border-gray-100">
+                      <div className="min-w-0">
+                        <p className="text-xs text-gray-500 mb-1">
+                          Attendance Date
+                        </p>
+
+                        <h3 className="font-semibold text-gray-800 text-sm">
+                          {formatDate(attendance.attendanceDate)}
+                        </h3>
+
+                        <p className="text-xs text-gray-500 mt-1">
+                          {attendance.employeeId?.employeeId || "--"}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`shrink-0 px-3 py-1 rounded-full text-xs font-semibold ${
+                          statusData.className
+                        }`}
+                      >
+                        {Number(attendance.status) === 1
+                          ? `Present ${
+                              attendance.attendanceSource === "ADMIN"
+                                ? "(Approved)"
+                                : ""
+                            }`
+                          : Number(attendance.status) === 0.5
+                            ? `Half Day ${
+                                attendance.attendanceSource === "ADMIN"
+                                  ? "(Approved)"
+                                  : ""
+                              }`
+                            : Number(attendance.status) === 0
+                              ? `Absent ${
+                                  attendance.attendanceSource === "ADMIN"
+                                    ? "(Rejected)"
+                                    : ""
+                                }`
+                              : "Unknown"}
+                      </span>
+                    </div>
+
+                    {/* EMPLOYEE DETAILS */}
+                    <div className="p-3 space-y-3">
+                      <div>
+                        <p className="text-xs text-gray-500 mb-1">
+                          Employee Name
+                        </p>
+
+                        <p className="text-sm font-semibold text-gray-800">
+                          {attendance.employeeId?.employeeName || "--"}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <p className="text-xs text-gray-500 mb-1">
+                            Department
+                          </p>
+                          <p className="text-sm font-medium text-gray-700">
+                            {attendance.employeeId?.department || "--"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-gray-500 mb-1">
+                            Designation
+                          </p>
+                          <p className="text-sm font-medium text-gray-700">
+                            {attendance.employeeId?.designation || "--"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* TIME DETAILS */}
+                      <div className="grid grid-cols-2 gap-3 bg-gray-50 rounded-lg p-3">
+                        <div>
+                          <p className="text-xs text-gray-500 mb-1">
+                            <span className="text-green-600">●</span> In Time
+                          </p>
+
+                          <p className="text-sm font-semibold text-gray-800">
+                            {formatTime(attendance.inTime)}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-gray-500 mb-1">
+                            <span className="text-red-500">●</span> Out Time
+                          </p>
+
+                          <p className="text-sm font-semibold text-gray-800">
+                            {formatTime(attendance.outTime)}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-gray-500 mb-1">
+                            Total Hours
+                          </p>
+                          <p className="text-sm font-semibold text-gray-800">
+                            {formatMinutes(attendance.totalMinutes)}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs text-gray-500 mb-1">Overtime</p>
+                          <p className="text-sm font-semibold text-green-700">
+                            {formatMinutes(attendance.overtimeMinutes)}
+                          </p>
+                        </div>
+
+                        <div className="col-span-2">
+                          <p className="text-xs text-gray-500 mb-1">Deficit</p>
+                          <p className="text-sm font-semibold text-red-600">
+                            {formatMinutes(attendance.deficitMinutes)}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* SELFIES + DOCUMENTS */}
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs text-gray-500 mb-1">
+                            In Selfie
+                          </p>
+
+                          {attendance.inSelfie?.url ? (
+                            <TableFilePreview files={[attendance.inSelfie]} />
+                          ) : (
+                            <span className="text-xs text-gray-400">--</span>
+                          )}
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="text-xs text-gray-500 mb-1">
+                            Out Selfie
+                          </p>
+
+                          {attendance.outSelfie?.url ? (
+                            <TableFilePreview files={[attendance.outSelfie]} />
+                          ) : (
+                            <span className="text-xs text-gray-400">--</span>
+                          )}
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="text-xs text-gray-500 mb-1">
+                            Documents
+                          </p>
+
+                          {attendance.regularizationDocuments?.length > 0 ? (
+                            <TableFilePreview
+                              files={attendance.regularizationDocuments.map(
+                                (doc) => ({
+                                  url: doc.url,
+                                  publicId: doc.publicId,
+                                  originalName: doc.originalName,
+                                  mimeType: doc.mimeType,
+                                  size: doc.size,
+                                }),
+                              )}
+                            />
+                          ) : (
+                            <span className="text-xs text-gray-400">--</span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* CARD ACTIONS */}
+                    {showActions &&
+                      (canEditAttendance || canDeleteAttendance) && (
+                        <div className="flex items-center justify-end gap-2 border-t border-gray-100 bg-gray-50 p-3">
+                          {canEditAttendance && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedAttendance(attendance);
+                                setRegularizeOpen(true);
+                              }}
+                              disabled={deleteAttendanceMutation.isPending}
+                              className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-100 disabled:opacity-50"
+                            >
+                              Regularize
+                            </button>
+                          )}
+
+                          {canDeleteAttendance && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDeleteId(attendance._id);
+                                setSelectedAttendance(attendance);
+                                setShowDeleteModal(true);
+                              }}
+                              disabled={deleteAttendanceMutation.isPending}
+                              className="p-2 bg-red-100 rounded-lg hover:bg-red-200 disabled:opacity-50"
+                              title="Delete Attendance"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-white rounded-xl border p-4">
+              <NoDataFound
+                title="No Attendance Found"
+                description="Try searching or changing the attendance filters"
+              />
+            </div>
+          )}
+        </div>
         {/* ==================================================
           PAGINATION
       ================================================== */}
-        <div className="border-t p-3 flex justify-between items-center">
-          <span className="text-sm text-gray-500">
+     <div className="border-t border-gray-200 px-3 py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+          <span className="text-xs sm:text-sm text-gray-500">
             Showing{" "}
             {totalRecords === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1} -{" "}
             {Math.min(currentPage * rowsPerPage, totalRecords)} of{" "}
             {totalRecords}
           </span>
 
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={(page) => {
-              setCurrentPage(page);
-            }}
-          />
+          <div className="w-full sm:w-auto overflow-x-auto">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(page) => {
+                setCurrentPage(page);
+              }}
+            />
+          </div>
         </div>
         <AttendanceFilter
           isOpen={filterOpen}

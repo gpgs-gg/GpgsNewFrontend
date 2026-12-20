@@ -35,6 +35,7 @@
     "react-toastify": "^11.1.0",
     "react-typed": "^2.0.12",
     "recharts": "^3.10.1",
+    "sweetalert2": "^11.26.28",
     "swiper": "^14.2.0",
     "tailwindcss": "^4.3.0",
     "yup": "^1.7.1"

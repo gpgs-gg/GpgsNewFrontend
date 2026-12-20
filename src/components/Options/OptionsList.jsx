@@ -20,7 +20,7 @@ import ConfirmModal from "../common/ConfirmModal";
 import { useAuthorization } from "../../context/AuthorizationContext";
 // import OptionsFilter from "./OptionsFilter";
 import { toast } from "react-toastify";
-
+import OptionsMobileCards from "./OptionsMobileCards";
 const OptionsTable = () => {
   const navigate = useNavigate();
 
@@ -98,9 +98,8 @@ const OptionsTable = () => {
     <>
       <div className="space-y-5">
         {/* Header */}
-
-        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 py-2">
-          <div className="flex justify-between items-center">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 py-3">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
             <div>
               <h1 className="text-2xl font-bold uppercase">dYNAMIC oPTIONS</h1>
 
@@ -128,9 +127,9 @@ const OptionsTable = () => {
         <div className="bg-white rounded-xl border shadow-sm overflow-hidden flex flex-col h-[75vh]">
           {/* Search */}
 
-          <div className="px-3 py-2 border-b border-gray-400 flex justify-between gap-3">
-            {/* serach */}
-            <div className="relative w-80">
+          <div className="px-3 py-3 border-b border-gray-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            {/* search */}
+            <div className="relative w-full sm:w-64 lg:w-80 shrink-0">
               <input
                 className="border px-3 py-2 pr-10 rounded-lg w-full"
                 placeholder="Search category , Descri..."
@@ -212,8 +211,9 @@ const OptionsTable = () => {
           )} */}
 
           {/* TABLE CONTENT */}
-          <div className="flex-1 overflow-auto">
-            <table className="w-full">
+          {/* DESKTOP TABLE */}
+          <div className="hidden md:block flex-1 overflow-auto">
+            <table className="w-full min-w-[750px]">
               <thead className="sticky top-0 bg-gray-100 z-20">
                 <tr>
                   <th className="p-3 text-left">Category</th>
@@ -227,7 +227,7 @@ const OptionsTable = () => {
                 </tr>
               </thead>
               {isLoading ? (
-                <TableSkeleton rows={8} columns={4} />
+                <TableSkeleton rows={8} columns={showActions ? 4 : 3} />
               ) : (
                 <tbody>
                   {apiData.length === 0 ? (
@@ -384,11 +384,34 @@ const OptionsTable = () => {
               )}
             </table>
           </div>
+          {/* MOBILE LOADING SKELETON */}
+          {isLoading && (
+            <div className="md:hidden flex-1 overflow-y-auto p-3 space-y-3 bg-gray-50">
+              <TableSkeleton rows={5} columns={3} mobile={true} />
+            </div>
+          )}
+          {/* MOBILE CARD VIEW */}
+          {!isLoading && (
+            <OptionsMobileCards
+              apiData={apiData}
+              expandedRow={expandedRow}
+              setExpandedRow={setExpandedRow}
+              showActions={showActions}
+              canViewDynamicOptions={canViewDynamicOptions}
+              canEditDynamicOptions={canEditDynamicOptions}
+              canDeleteDynamicOptions={canDeleteDynamicOptions}
+              deleting={deleting}
+              setDeleteId={setDeleteId}
+              setShowDeleteModal={setShowDeleteModal}
+              navigate={navigate}
+            />
+          )}
+
           {/* Pagination */}
 
           {/* PAGINATION */}
-          <div className="border-t p-3 flex justify-between items-center">
-            <span className="text-sm text-gray-500">
+          <div className="border-t p-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <span className="text-xs sm:text-sm text-gray-500 text-center">
               Showing {(currentPage - 1) * rowsPerPage + 1} -{" "}
               {Math.min(currentPage * rowsPerPage, totalRecords)} of{" "}
               {totalRecords}

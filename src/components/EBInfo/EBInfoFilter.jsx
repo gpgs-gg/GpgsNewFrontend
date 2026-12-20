@@ -69,10 +69,16 @@ const EBInfoFilter = ({
       (employee) => employee.department === "Account",
     ) || [];
 
-  const assigneeOptions = accountEmployees.map((employee) => ({
-    value: employee.employeeName,
-    label: employee.employeeName,
-  }));
+ const assigneeOptions = [
+    {
+      value: "Not Assigned",
+      label: "Not Assigned",
+    },
+    ...accountEmployees.map((employee) => ({
+      value: employee.employeeName,
+      label: employee.employeeName,
+    })),
+  ];
 
   const reviewerOptions = accountEmployees.map((employee) => ({
     value: employee.employeeName,
@@ -108,7 +114,9 @@ const ebCycleOptions = Array.from({ length: 31 }, (_, index) => ({
 
     if (data.EBCycle) filters.EBCycle = data.EBCycle;
 
-    if (data.assignee) filters.assignee = data.assignee;
+  if (data.assignee) {
+     filters.assignee = data.assignee;
+   }
 
     if (data.reviewer) filters.reviewer = data.reviewer;
 

@@ -318,23 +318,31 @@ if (filters.sortByAlphanumeric) {
 
 
 const getBedAging = (item) => {
-    const vacatingDate = item?.client?.clientVacatingDate;
+  const cvd = item?.client?.clientVacatingDate;
+  const nld = item?.client?.noticeLastDate;
 
-    if (!vacatingDate) return "-";
+  // Get the later date between CVD and NLD
+  const dates = [cvd, nld]
+    .filter(Boolean)
+    .map((date) => new Date(date))
+    .filter((date) => !isNaN(date.getTime()));
 
-    const vacating = new Date(vacatingDate);
-    const today = new Date();
+  if (dates.length === 0) return "-";
 
-    vacating.setHours(0, 0, 0, 0);
-    today.setHours(0, 0, 0, 0);
+  const latestDate = new Date(Math.max(...dates));
 
-    const diffDays = Math.floor((today - vacating) / (1000 * 60 * 60 * 24));
+  const today = new Date();
 
-    // Future vacating date
-    if (diffDays < 0) return "0";
+  latestDate.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
 
-    return `${diffDays}`;
-  };
+  const diffDays = Math.floor((today - latestDate) / (1000 * 60 * 60 * 24));
+
+  // Future date
+  if (diffDays < 0) return "0";
+
+  return `${diffDays}`;
+};
 
 
   return (

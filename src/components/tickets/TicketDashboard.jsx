@@ -13,7 +13,7 @@ import {
   AlertTriangle,
   RotateCcw,
 } from "lucide-react";
-
+import usePersistedFilters from "../hooks/usePersistedFilters";
 import { useTicketDashboardData } from "./services/index";
 import { useBatchOptions } from "../Options/services";
 import { selectStyles } from "../../utils/selectStyles";
@@ -25,6 +25,7 @@ import Chart from "chart.js/auto";
 const STATUS_CONFIG = [
   { key: "open", label: "Open", color: "#f97316" },
   { key: "inProgress", label: "In Progress", color: "#3b82f6" },
+  { key: "onHold", label: "On Hold", color: "#a855f7" },
   { key: "resolved", label: "Resolved", color: "#10b981" },
   { key: "closed", label: "Closed", color: "#6b7280" },
   { key: "acknowledged", label: "Acknowledged", color: "#eab308" },
@@ -66,6 +67,7 @@ const getStatusClass = (status = "") => {
     resolved: "bg-green-100 text-green-700",
     closed: "bg-gray-100 text-gray-700",
     reopen: "bg-red-100 text-red-700",
+    onhold: "bg-purple-100 text-purple-700",
   };
 
   return classes[normalized] || "bg-gray-100 text-gray-700";
@@ -122,13 +124,20 @@ export const TicketDashboard = () => {
 
   const statusChartInstance = useRef(null);
   const priorityChartInstance = useRef(null);
-  const { control, watch } = useForm({
-    defaultValues: {
-      departmentId: null,
-    },
-  });
+const DEFAULT_TICKET_FILTERS = {
+  departmentId: null,
+};
 
-  const selectedDepartment = watch("departmentId");
+const { filters, setFilters, resetFilters } = usePersistedFilters(
+  "ticket_dashboard_filters",
+  DEFAULT_TICKET_FILTERS,
+);
+
+const { control, setValue } = useForm({
+  defaultValues: filters,
+});
+
+const selectedDepartment = filters.departmentId;
   const { data: options = {} } = useBatchOptions(["department"]);
 
   // ----------------------------------------------------------
@@ -164,6 +173,7 @@ export const TicketDashboard = () => {
     open: Number(apiStatusCounts.Open || 0),
 
     inProgress: Number(apiStatusCounts["In Progress"] || 0),
+    onHold: Number(apiStatusCounts["On Hold"] || 0),
 
     resolved: Number(apiStatusCounts.Resolved || 0),
 
@@ -232,6 +242,13 @@ export const TicketDashboard = () => {
       background: "#ffedd5",
     },
     {
+      label: "On Hold",
+      value: statusCounts.onHold,
+      icon: Clock3,
+      color: "#9333ea",
+      background: "#f3e8ff",
+    },
+    {
       label: "Resolved",
       value: statusCounts.resolved,
       icon: CircleCheck,
@@ -275,6 +292,7 @@ export const TicketDashboard = () => {
     [
       statusCounts.open,
       statusCounts.inProgress,
+      statusCounts.onHold,
       statusCounts.resolved,
       statusCounts.closed,
       statusCounts.acknowledged,
@@ -511,13 +529,36 @@ export const TicketDashboard = () => {
                     isClearable
                     placeholder="Departments"
                     value={field.value}
-                    onChange={field.onChange}
+                    onChange={(selected) => {
+                      field.onChange(selected);
+
+                      setFilters({
+                        ...filters,
+                        departmentId: selected,
+                      });
+                    }}
                     styles={selectStyles}
                   />
                 </div>
               )}
             />
           </div>
+
+          {selectedDepartment && (
+            <button
+              type="button"
+              onClick={() => {
+                resetFilters();
+                setValue("departmentId", null);
+              }}
+              className="flex items-center gap-2 px-4 py-2.5
+      border border-red-200 rounded-lg text-sm
+      font-medium text-red-600 hover:bg-red-50"
+            >
+              <RotateCcw size={16} />
+              Reset
+            </button>
+          )}
         </div>
       </div>
       {/* ERROR MESSAGE */}

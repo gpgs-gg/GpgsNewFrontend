@@ -152,6 +152,7 @@ const ACEBReadingCreateEdit = () => {
                 name: area.name,
                 previousReading:
                     previousArea?.currentReading ?? "",
+                    previousReadingComment: "",
                 // Backend value आली आहे का?
                 isPreviousReadingFromBackend:
                     previousArea?.currentReading !== undefined &&
@@ -196,12 +197,14 @@ const ACEBReadingCreateEdit = () => {
                         existingRoom.consumedUnits ?? 0,
                     aceb:
                         existingRoom.aceb ?? 0,
+                        previousReadingComment: existingRoom.previousReadingComment ?? "",
                 };
             }
             return {
                 areaId: propertyRoom.areaId,
                 name: propertyRoom.name,
                 previousReading: "",
+                previousReadingComment: "",
                 currentReading: "",
                 consumedUnits: 0,
                 aceb: 0,
@@ -267,6 +270,7 @@ const ACEBReadingCreateEdit = () => {
                         room.currentReading === ""
                             ? undefined
                             : Number(room.currentReading),
+                            previousReadingComment: room.previousReadingComment?.trim() || "",
                 })),
         };
         if (isEdit) {
@@ -598,6 +602,9 @@ const ACEBReadingCreateEdit = () => {
                                     <th className="p-3 text-left border border-gray-200">
                                         Current Meter Reading
                                     </th>
+                                    <th className="p-3 text-left border border-gray-200 min-w-[220px]">
+                    Current Reading Comment
+                  </th>
                                     {isEdit && (
                                         <>
                                             <th className="p-3 text-left border border-gray-200">
@@ -704,6 +711,18 @@ const ACEBReadingCreateEdit = () => {
                                                             </p>
                                                         )}
                                                 </td>
+
+                                                {/* PREVIOUS READING COMMENT */}
+                      <td className="p-3 border border-gray-200 min-w-[220px]">
+                        <textarea
+                          {...register(
+                            `roomReadings.${index}.previousReadingComment`,
+                          )}
+                          placeholder="Enter comment..."
+                          rows={1}
+                          className="border rounded-lg px-3 py-2 w-full resize-y focus:outline-none focus:ring-2 focus:ring-gray-300"
+                        />
+                      </td>
                                                 {/* BACKEND CALCULATED UNITS */}
                                                 {isEdit && (
                                                     <td className="p-3 border">

@@ -387,3 +387,16 @@ export const useManagerEmployees = () => {
     queryFn: getManagerEmployees,
   });
 };
+
+export const useEmployeeDocumentDashboardStats = () => {
+  return useQuery({
+    queryKey: ["employee-document-dashboard-stats"],
+    queryFn: async () => {
+      const response = await apiClient.get(
+        "/employees/document-dashboard-stats",
+      );
+      return response.data;
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+};

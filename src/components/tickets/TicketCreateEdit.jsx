@@ -116,7 +116,7 @@ function TicketCreateEdit() {
 
   const filters = location.state?.filters || {};
   const search = location.state?.search || "";
-
+const selectedTicketTab = location.state?.selectedTicketTab || "all";
   useEffect(() => {
     if (!id) return;
 
@@ -126,6 +126,9 @@ function TicketCreateEdit() {
           id,
           search,
           ...filters,
+          ...(selectedTicketTab !== "all"
+            ? { createdBy: selectedTicketTab }
+            : {}),
         });
 
         setNavigation({
@@ -138,7 +141,7 @@ function TicketCreateEdit() {
     };
 
     loadNavigation();
-  }, [id, search, filters]);
+  }, [id, search, filters , selectedTicketTab]);
 
   const DepartmentOptions = options.department || [];
   const CategoryOptions = options.categories || [];

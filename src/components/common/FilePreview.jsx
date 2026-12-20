@@ -68,19 +68,21 @@ const FilePreview = ({
       let url = "";
       let type = "";
       let fileName = "";
-
-      if (file instanceof File || file instanceof Blob) {
-        url = URL.createObjectURL(file);
-        type = file.type || "";
-        fileName = file.name || "";
-      } else if (typeof file === "string") {
-        url = file;
-        fileName = file;
-      } else if (file) {
-        url = file.url || "";
-        type = file.type || "";
-        fileName = file.name || file.url || "";
-      }
+const isBrowserFile = (file) =>
+  typeof window !== "undefined" &&
+  (file instanceof window.File || file instanceof window.Blob);
+  if (isBrowserFile(file)) {
+    url = URL.createObjectURL(file);
+    type = file.type || "";
+    fileName = file.name || "";
+  } else if (typeof file === "string") {
+    url = file;
+    fileName = file;
+  } else if (file) {
+    url = file.url || "";
+    type = file.type || "";
+    fileName = file.name || file.url || "";
+  }
 
       const lowerUrl = url.toLowerCase().split("?")[0];
       const lowerName = fileName.toLowerCase().split("?")[0];
@@ -695,7 +697,7 @@ export const TableFilePreview = ({ files }) => {
                     </span>
                   </div>
                 ) : (
-                  <File size={22} className="text-gray-500" />
+                  <FileIcon size={22} className="text-gray-500" />
                 )}
 
                 <span className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
@@ -1482,4 +1484,3 @@ export const TableFilePreview = ({ files }) => {
 //     </>
 //   );
 // };
-

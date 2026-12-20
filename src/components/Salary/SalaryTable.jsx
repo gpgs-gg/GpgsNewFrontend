@@ -12,6 +12,7 @@ import { selectStyles } from "../../utils/selectStyles";
 import Select from "react-select"
 import { useBatchOptions } from "../../components/Options/services";
 import useDebounce from "../hooks/useDebounce";
+import SalaryMobileCard from "./SalaryMobileCard";
 // ============================================================
 // CONSTANTS
 // ============================================================
@@ -132,6 +133,7 @@ const SalaryTable = ({ params = {}, onView }) => {
   const { canView, canAdd, canEdit, canDelete, canSingleView } =
     useAuthorization();
   const canEditSalary = canEdit("all_salary");
+  const canViewSalary = canView("all_salary");
   const showActions = (onView && canViewSalary) || canEditSalary;
   // ==========================================================
   // MONTH INFORMATION
@@ -342,7 +344,7 @@ const departments = useMemo(
                           HEADER
       ===================================================== */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 py-2">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <h1 className="text-2xl font-bold uppercase">Salary Master</h1>
 
@@ -352,9 +354,9 @@ const departments = useMemo(
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-5">
+          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:w-auto xl:grid-cols-3">
             <div>
-              <div className="relative w-80">
+              <div className="relative w-full min-w-0 xl:w-80">
                 <input
                   type="text"
                   placeholder="Search Employee ID / Name "
@@ -443,7 +445,7 @@ const departments = useMemo(
         {/* ===================================================
             TABLE CONTENT
         =================================================== */}
-        <div className="flex-1 overflow-auto">
+        <div className="hidden flex-1 overflow-auto xl:block">
           <table className="w-full min-w-max">
             {/* =================================================
                 HEADER
@@ -773,11 +775,56 @@ const departments = useMemo(
           </table>
         </div>
 
+        {/* MOBILE / TABLET SALARY CARDS */}
+        <div className="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-3 xl:hidden">
+          {isLoading ? (
+            Array.from({ length: 5 }).map((_, index) => (
+              <div
+                key={index}
+                className="animate-pulse rounded-xl border bg-white p-4"
+              >
+                <div className="h-5 w-36 rounded bg-gray-200" />
+                <div className="mt-3 h-4 w-24 rounded bg-gray-100" />
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <div key={i} className="h-16 rounded-lg bg-gray-100" />
+                  ))}
+                </div>
+              </div>
+            ))
+          ) : salaries.length > 0 ? (
+            salaries.map((salary, idx) => (
+              <SalaryMobileCard
+                key={salary?._id || salary?.employeeId || idx}
+                salary={salary}
+                index={idx}
+                currentPage={currentPage}
+                rowsPerPage={ROWS_PER_PAGE}
+                selectedMonth={selectedMonth}
+                selectedYear={selectedYear}
+                totalPresentDays={getTotalPresentDays(salary)}
+                days={DAYS}
+                showActions={showActions}
+                onView={onView}
+                canViewSalary={canViewSalary}
+                canEditSalary={canEditSalary}
+              />
+            ))
+          ) : (
+            <div className="rounded-xl bg-white p-5">
+              <NoDataFound
+                title="No Salary Records Found"
+                description="Try changing the selected month or search filters"
+              />
+            </div>
+          )}
+        </div>
+
         {/* =====================================================
             PAGINATION
         ===================================================== */}
 
-        <div className="border-t p-3 flex justify-between items-center">
+        <div className="flex flex-col items-center justify-between gap-3 border-t p-3 sm:flex-row">
           <span className="text-sm text-gray-500">
             Showing {showingFrom} - {showingTo} of {totalRecords}
           </span>

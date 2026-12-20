@@ -646,6 +646,10 @@ const handleCheckOutClick = () => {
   // ======================================================
 
 const downloadSalarySlip = (salary) => {
+  if (salary.generateSalarySlip !== true) {
+      toast.warning("Salary slip generation is disabled for this month.");
+      return;
+    }
     try {
       const doc = new jsPDF({
         orientation: "landscape",
@@ -1978,8 +1982,7 @@ const downloadSalarySlip = (salary) => {
             </div>
           </div>
           {/* EMPLOYEE SALARY */}
-          {/* EMPLOYEE SALARY */}
-          <div className="mt-3 rounded-xl border border-green-100 bg-green-50 p-3">
+        <div className="mt-3 rounded-xl border border-green-100 bg-green-50 p-3">
             <button
               type="button"
               onClick={() => setShowAllSalaries((prev) => !prev)}
@@ -2001,98 +2004,106 @@ const downloadSalarySlip = (salary) => {
                 ) : (
                   <div className="space-y-2">
                     {existingSalaries.map((salary) => (
-                      <div
-                        key={salary._id}
-                        className="rounded-lg border border-green-100 bg-white p-3"
-                      >
-                        {/* MONTH + PAYABLE SALARY */}
-                        <div className="flex items-center justify-between">
-                          <p className="text-xs font-semibold text-gray-800">
-                            {new Date(
-                              salary.year,
-                              salary.month - 1,
-                            ).toLocaleDateString("en-IN", {
-                              month: "long",
-                              year: "numeric",
-                            })}
-                          </p>
+                      <div key={salary._id}>
+                        {salary.generateSalarySlip === true && (
+                          <div className="rounded-lg border border-green-100 bg-white p-3">
+                            {/* MONTH + PAYABLE SALARY */}
+                            {salary.generateSalarySlip === true && (
+                              <div className="flex items-center justify-between">
+                                <p className="text-xs font-semibold text-gray-800">
+                                  {new Date(
+                                    salary.year,
+                                    salary.month - 1,
+                                  ).toLocaleDateString("en-IN", {
+                                    month: "long",
+                                    year: "numeric",
+                                  })}
+                                </p>
 
-                          <p className="text-sm font-bold text-green-700">
-                            ₹{" "}
-                            {Number(salary.payableSalary || 0).toLocaleString(
-                              "en-IN",
+                                <p className="text-sm font-bold text-green-700">
+                                  ₹{" "}
+                                  {Number(
+                                    salary.payableSalary || 0,
+                                  ).toLocaleString("en-IN")}
+                                </p>
+                              </div>
                             )}
-                          </p>
-                        </div>
+                            {/* SALARY DETAILS */}
+                            {salary.generateSalarySlip === true && (
+                              <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                                {/* MONTHLY SALARY */}
+                                <div>
+                                  <p className="text-gray-400">Monthly Salary</p>
+                                  <p className="font-medium text-gray-700">
+                                    ₹{" "}
+                                    {Number(
+                                      salary.monthlySalary || 0,
+                                    ).toLocaleString("en-IN")}
+                                  </p>
+                                </div>
 
-                        {/* SALARY DETAILS */}
-                        <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
-                          {/* MONTHLY SALARY */}
-                          <div>
-                            <p className="text-gray-400">Monthly Salary</p>
-                            <p className="font-medium text-gray-700">
-                              ₹{" "}
-                              {Number(salary.monthlySalary || 0).toLocaleString(
-                                "en-IN",
-                              )}
-                            </p>
-                          </div>
+                                {/* PAYABLE SALARY */}
+                                <div>
+                                  <p className="text-gray-400">Payable Salary</p>
+                                  <p className="font-medium text-gray-700">
+                                    ₹{" "}
+                                    {Number(
+                                      salary.payableSalary || 0,
+                                    ).toLocaleString("en-IN")}
+                                  </p>
+                                </div>
 
-                          {/* PAYABLE SALARY */}
-                          <div>
-                            <p className="text-gray-400">Payable Salary</p>
-                            <p className="font-medium text-gray-700">
-                              ₹{" "}
-                              {Number(salary.payableSalary || 0).toLocaleString(
-                                "en-IN",
-                              )}
-                            </p>
-                          </div>
+                                {/* TOTAL PAYABLE DAYS */}
+                                <div>
+                                  <p className="text-gray-400">Payable Days</p>
+                                  <p className="font-medium text-gray-700">
+                                    {Number(salary.totalPayableDays || 0)}
+                                  </p>
+                                </div>
 
-                          {/* TOTAL PAYABLE DAYS */}
-                          <div>
-                            <p className="text-gray-400">Payable Days</p>
-                            <p className="font-medium text-gray-700">
-                              {Number(salary.totalPayableDays || 0)}
-                            </p>
-                          </div>
+                                {/* PAID LEAVE DAYS */}
+                                <div>
+                                  <p className="text-gray-400">Paid Leave Days</p>
+                                  <p className="font-medium text-gray-700">
+                                    {Number(salary.paidLeaveDays || 0)}
+                                  </p>
+                                </div>
 
-                          {/* PAID LEAVE DAYS */}
-                          <div>
-                            <p className="text-gray-400">Paid Leave Days</p>
-                            <p className="font-medium text-gray-700">
-                              {Number(salary.paidLeaveDays || 0)}
-                            </p>
-                          </div>
+                                {/* PUBLIC HOLIDAY DAYS */}
+                                <div>
+                                  <p className="text-gray-400">
+                                    Public Holiday Days
+                                  </p>
+                                  <p className="font-medium text-gray-700">
+                                    {Number(salary.publicHolidayDays || 0)}
+                                  </p>
+                                </div>
 
-                          {/* PUBLIC HOLIDAY DAYS */}
-                          <div>
-                            <p className="text-gray-400">Public Holiday Days</p>
-                            <p className="font-medium text-gray-700">
-                              {Number(salary.publicHolidayDays || 0)}
-                            </p>
-                          </div>
-
-                          {/* PAID AMOUNT */}
-                          <div>
-                            <p className="text-gray-400">Paid Amount</p>
-                            <p className="font-medium text-gray-700">
-                              ₹{" "}
-                              {Number(salary.paidAmount || 0).toLocaleString(
-                                "en-IN",
-                              )}
-                            </p>
-                          </div>
-                        </div>
-                        {/* DOWNLOAD SALARY SLIP */}
-                        <button
-                          type="button"
-                          onClick={() => downloadSalarySlip(salary)}
-                          className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-700"
-                        >
-                          <FaDownload />
-                          Download Salary Slip
-                        </button>
+                                {/* PAID AMOUNT */}
+                                <div>
+                                  <p className="text-gray-400">Paid Amount</p>
+                                  <p className="font-medium text-gray-700">
+                                    ₹{" "}
+                                    {Number(
+                                      salary.paidAmount || 0,
+                                    ).toLocaleString("en-IN")}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                            {/* DOWNLOAD SALARY SLIP */}
+                            {/* DOWNLOAD SALARY SLIP */}
+                            {salary.generateSalarySlip === true && (
+                              <button
+                                type="button"
+                                onClick={() => downloadSalarySlip(salary)}
+                                className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-green-700"
+                              >
+                                <FaDownload />
+                                Download Salary Slip
+                              </button>
+                            )}
+                          </div>)}
                       </div>
                     ))}
                   </div>

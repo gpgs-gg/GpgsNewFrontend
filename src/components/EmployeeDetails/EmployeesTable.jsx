@@ -34,6 +34,7 @@ import { Filter, Eye, Pencil, Trash2, ShieldCheck } from "lucide-react";
 import usePersistedFilters from "../hooks/usePersistedFilters";
 import Pagination from "../common/Pagination";
 import ConfirmModal from "../common/ConfirmModal";
+import EmployeesMobileCard from "./EmployeesMobileCard";
 const MAX_FILES = { aadhaar: 2, photo: 1, bank: 1 };
 
 const schema = yup.object().shape({
@@ -512,27 +513,67 @@ const removeFilter = (key) => {
   // Reset pagination
   setCurrentPage(1);
 };
+const handleToggleEmployeeLogin = (row) => {
+  const isLoginEnabled = row.loginEnabled === true;
 
+  toggleEmployeeLogin(row._id, {
+    onSuccess: (data) => {
+      toast.dismiss();
+      toast.success(
+        data?.message ||
+          (isLoginEnabled
+            ? "Employee login disabled successfully."
+            : "Employee login enabled successfully."),
+      );
+    },
+    onError: (error) => {
+      toast.error(
+        error?.response?.data?.message || "Failed to update employee login.",
+      );
+    },
+  });
+  };
+  const handleMobileDelete = (row) => {
+    if (row.loginEnabled === true) {
+      toast.dismiss();
+      toast.warning(
+        "Employee cannot be deleted while login is enabled. Please disable login first.",
+      );
+      return;
+    }
+
+    setDeleteId(row._id);
+    setShowDeleteModal(true);
+  };
   return (
     <div className=" w-auto bg-gray-50 ">
       <>
         {/* ================= HEADER ================= */}
-        {/* ================= HEADER ================= */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 py-2">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold uppercase">Employees Master</h1>
 
-              <p className="text-sm text-gray-500">Manage all employees</p>
+        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 sm:px-4 py-3">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+            {/* Heading */}
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold uppercase">
+                Employees Master
+              </h1>
+
+              <p className="text-xs sm:text-sm text-gray-500">
+                Manage all employees
+              </p>
             </div>
 
+            {/* Add Employee Button */}
             {canAddEmployee && (
-              <Link to="/employees/create">
-                <button className="theme-btn">+ Add Employee</button>
+              <Link to="/employees/create" className="self-start sm:self-auto">
+                <button className="theme-btn px-3 sm:px-4 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg whitespace-nowrap">
+                  + Add Employee
+                </button>
               </Link>
             )}
           </div>
         </div>
+
         {/* ================= TABLE ================= */}
         <div className="bg-white rounded-xl border shadow-sm overflow-hidden flex flex-col h-[75vh] mt-2">
           {/* ================= SEARCH + FILTER ================= */}
@@ -612,7 +653,7 @@ const removeFilter = (key) => {
 
           {/* ================= TABLE CONTENT ================= */}
 
-          <div className="flex-1 overflow-auto">
+          <div className="flex-1 overflow-auto hidden md:block">
             <table className="w-full">
               <thead className="sticky top-0 bg-gray-100 z-30">
                 <tr>
@@ -903,10 +944,53 @@ const removeFilter = (key) => {
               )}
             </table>
           </div>
-
+          {/* MOBILE EMPLOYEE CARDS */}
+          <div className="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-3 md:hidden">
+            {isPending ? (
+              Array.from({ length: 5 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="animate-pulse rounded-xl border bg-white p-4"
+                >
+                  <div className="h-4 w-24 rounded bg-gray-200" />
+                  <div className="mt-3 h-5 w-40 rounded bg-gray-200" />
+                  <div className="mt-2 h-3 w-28 rounded bg-gray-200" />
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    <div className="h-10 rounded bg-gray-100" />
+                    <div className="h-10 rounded bg-gray-100" />
+                    <div className="h-10 rounded bg-gray-100" />
+                    <div className="h-10 rounded bg-gray-100" />
+                  </div>
+                </div>
+              ))
+            ) : displayedEmployees.length > 0 ? (
+              displayedEmployees.map((row, idx) => (
+                <EmployeesMobileCard
+                  key={row._id || idx}
+                  employee={row}
+                  index={idx}
+                  currentPage={currentPage}
+                  rowsPerPage={rowsPerPage}
+                  canEditEmployee={canEditEmployee}
+                  canDeleteEmployee={canDeleteEmployee}
+                  isTogglingLogin={isTogglingLogin}
+                  deletingEmployee={deletingEmployee}
+                  onToggleLogin={handleToggleEmployeeLogin}
+                  onDelete={handleMobileDelete}
+                />
+              ))
+            ) : (
+              <div className="rounded-xl bg-white p-5">
+                <NoDataFound
+                  title="No Employees Found"
+                  description="Try searching different keywords"
+                />
+              </div>
+            )}
+          </div>
           {/* ================= PAGINATION ================= */}
 
-          <div className="border-t p-3 flex justify-between items-center">
+          <div className="flex flex-col items-center justify-between gap-3 border-t p-3 sm:flex-row">
             <span className="text-sm text-gray-500">
               Showing{" "}
               {totalRecords === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1} -{" "}

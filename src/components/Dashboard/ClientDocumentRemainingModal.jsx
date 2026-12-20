@@ -51,7 +51,7 @@ const ClientDocumentRemainingModal = ({ isOpen, onClose, document }) => {
 
             <div>
               <h2 className="text-sm font-bold text-slate-800">
-                {document.name} - Remaining Clients
+                {document.name}
               </h2>
               <p className="mt-1 text-xs text-slate-500">
                 {remainingClients.length} clients have not submitted this
@@ -94,7 +94,11 @@ const ClientDocumentRemainingModal = ({ isOpen, onClose, document }) => {
               <UserRound size={30} className="mx-auto text-slate-300" />
               <p className="mt-2 text-sm font-medium text-slate-600">
                 {remainingClients.length === 0
-                  ? "All clients have submitted this document."
+                  ? document.type === "upcomingExpiry"
+                    ? "No upcoming agreement expiries within 30 days."
+                    : document.type === "expired"
+                      ? "No expired agreements found."
+                      : "All clients have submitted this document."
                   : "No matching clients found."}
               </p>
             </div>
@@ -123,12 +127,33 @@ const ClientDocumentRemainingModal = ({ isOpen, onClose, document }) => {
                         </span>
 
                         <span>Mobile No.: {client.callingNo || "—"}</span>
+                        {(document.type === "upcomingExpiry" ||
+                          document.type === "expired") && (
+                          <span>
+                            Agreement Expiry:{" "}
+                            <span className="font-semibold text-slate-700">
+                              {client.agreementLastDate || "—"}
+                            </span>
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  <span className="shrink-0 rounded-full bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-600">
-                    Pending
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${
+                      document.type === "upcomingExpiry"
+                        ? "bg-amber-50 text-amber-700"
+                        : document.type === "expired"
+                          ? "bg-rose-50 text-rose-600"
+                          : "bg-rose-50 text-rose-600"
+                    }`}
+                  >
+                    {document.type === "upcomingExpiry"
+                      ? "Expiring Soon"
+                      : document.type === "expired"
+                        ? "Expired"
+                        : "Pending"}
                   </span>
                 </div>
               ))}

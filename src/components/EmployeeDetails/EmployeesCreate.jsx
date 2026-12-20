@@ -658,26 +658,27 @@ const EmployeesCreateEdit = () => {
         {/* =========================================================
       EMPLOYEE HEADER
   ========================================================= */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-4 py-2">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 sm:px-4 py-3">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+            {/* Heading */}
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-bold">
                 {isEdit ? "Update Employee" : "Create Employee"}
               </h1>
 
-              <p className="text-sm text-gray-500">
+              <p className="text-xs sm:text-sm text-gray-500">
                 {isEdit
                   ? "Update existing employee details"
                   : "Create and manage employee details"}
               </p>
             </div>
 
-            {/* ================= ACTION BUTTONS ================= */}
-            <div className="flex justify-end gap-5">
+            {/* Action Buttons */}
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => navigate("/employees")}
-                className="border border-gray-600 hover:bg-gray-700 hover:text-white px-6 py-2 rounded-lg font-medium"
+                className="w-full sm:w-auto border border-gray-600 hover:bg-gray-700 hover:text-white px-3 sm:px-6 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg font-medium transition"
               >
                 Cancel
               </button>
@@ -685,7 +686,7 @@ const EmployeesCreateEdit = () => {
               <button
                 type="submit"
                 disabled={isUpdating}
-                className="theme-btn text-white px-4 py-2 rounded-lg hover:bg-gray-700"
+                className="w-full sm:w-auto theme-btn text-white px-3 sm:px-4 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg hover:bg-gray-700 transition"
               >
                 {isUpdating ? (
                   <>
@@ -701,6 +702,7 @@ const EmployeesCreateEdit = () => {
             </div>
           </div>
         </div>
+
 
         {/* =========================================================
       EMPLOYEE DETAILS

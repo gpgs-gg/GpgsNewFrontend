@@ -55,7 +55,7 @@ const OptionsCreateEdit = () => {
   } = useForm({
     defaultValues,
   });
-  const { fields, append, remove } = useFieldArray({
+  const { fields, prepend, remove } = useFieldArray({
     control,
     name: "items",
   });
@@ -171,29 +171,29 @@ const OptionsCreateEdit = () => {
   };
 
   return (
-    <div className="max-w-12xl mx-auto px-6">
+    <div className="w-full max-w-full mx-auto px-2 sm:px-4 lg:px-6 pb-6">
       {/* ================= Form ================= */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* ================= Header ================= */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <div className="flex justify-between items-center">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-4">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
             <div>
-              <h1 className="text-2xl font-bold">
+              <h1 className="text-xl sm:text-2xl font-bold">
                 {isEdit ? "Update Dynamic Data" : "Create Dynamic Data"}
               </h1>
 
-              <p className="text-sm text-gray-500">
+              <p className="text-xs sm:text-sm text-gray-500 mt-1">
                 {isEdit
                   ? "Update existing Dynamic values"
                   : "Create application Dynamic values"}
               </p>
             </div>
 
-            <div className="flex justify-end gap-5">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => navigate("/options")}
-                className="border border-gray-600 hover:bg-gray-700 hover:text-white px-6 py-2 rounded-lg font-medium"
+                className="w-full sm:w-auto border border-gray-600 hover:bg-gray-700 hover:text-white px-5 py-2 rounded-lg font-medium"
               >
                 Cancel
               </button>
@@ -201,7 +201,7 @@ const OptionsCreateEdit = () => {
               <button
                 type="submit"
                 disabled={createMutation.isPending || updateMutation.isPending}
-                className="theme-btn text-white px-4 py-2 rounded-lg hover:bg-gray-700"
+                className="w-full sm:w-auto theme-btn text-white px-5 py-2 rounded-lg hover:bg-gray-700 disabled:opacity-50"
               >
                 {isEdit ? "Update" : "Create"}
               </button>
@@ -209,164 +209,143 @@ const OptionsCreateEdit = () => {
           </div>
         </div>
         {/* details */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200   ">
-          <div className=" border-b shadow border-gray-200 px-3 ">
-            <h2 className="text-xl font-semibold py-1">Category Details</h2>
-            <div className="flex gap-10 px-3 py-3">
-              <div className="form-group">
+        {/* CATEGORY DETAILS */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div className="border-b border-gray-200 px-3 sm:px-5 py-4">
+            <h2 className="text-lg font-semibold text-gray-800">
+              Category Details
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-5">
+              {/* Category Name */}
+              <div className="form-group w-full min-w-0">
                 <input
                   {...register("categoryName", {
                     required: "Category Name is required",
                   })}
                   placeholder=" "
-                  className="form-input"
+                  className="form-input w-full"
                 />
-
                 <label className="form-label">
                   Category Name <span className="text-red-500">*</span>
                 </label>
-
                 {errors.categoryName && (
-                  <p className="mt-1 text-xs text-red-500">
+                  <p className="text-xs text-red-500 mt-1">
                     {errors.categoryName.message}
                   </p>
                 )}
               </div>
 
               {/* Category Key */}
-              <div className="form-group">
+              <div className="form-group w-full min-w-0">
                 <input
                   {...register("categoryKey")}
                   placeholder=" "
                   readOnly={isEdit}
-                  className="form-input bg-gray-100"
+                  className="form-input w-full bg-gray-100"
                 />
-
                 <label className="form-label">Category Key</label>
               </div>
-              {/* Description */}
 
-              <div className="form-group">
+              {/* Description */}
+              <div className="form-group w-full min-w-0">
                 <textarea
                   {...register("description")}
                   placeholder=" "
-                  className="form-input "
+                  rows={2}
+                  className="form-input w-full resize-y"
                 />
-
                 <label className="form-label">Description</label>
               </div>
             </div>
           </div>
-          {/* input fields */}
-          <div className="grid grid-cols-1 gap-6 px-4 md:grid-cols-2 bg-white max-h-[76vh] overflow-y-auto ">
-            {/* Category Name */}
 
-            <div className="md:col-span-2">
-              <h3 className="font-semibold text-lg p-2">Options</h3>
+          {/* OPTIONS */}
+          <div className="px-3 sm:px-5 py-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <h3 className="font-semibold text-lg text-gray-800">Options</h3>
 
-              <div className="space-y-5 ">
-                {fields.map((field, index) => (
-                  <div
-                    key={field.id}
-                    className="rounded-xl border  border-gray-200 bg-gray-50 p-5"
-                  >
-                    <div className="flex items-center justify-center gap-4">
-                      <div className="form-group max-w-[350px]">
-                        <input
-                          {...register(`items.${index}.label`, {
-                            required: true,
-                            onChange: (e) =>
-                              setValue(`items.${index}.value`, e.target.value),
-                          })}
-                          placeholder=" "
-                          className="form-input"
-                        />
+              <button
+                type="button"
+                onClick={() =>
+                  prepend({
+                    label: "",
+                    value: "",
+                    code: "",
+                    displayOrder: fields.length + 1,
+                    isDefault: false,
+                    isActive: true,
+                  })
+                }
+                className="w-full sm:w-auto px-4 py-2 rounded-lg font-semibold text-sm border border-gray-300 hover:bg-gray-100"
+              >
+                + Add Option
+              </button>
+            </div>
 
-                        <label className="form-label">Label</label>
-                      </div>
-
-                      <div className="form-group  max-w-[350px]">
-                        <input
-                          {...register(`items.${index}.value`, {
-                            required: true,
-                          })}
-                          placeholder=" "
-                          className="form-input"
-                        />
-
-                        <label className="form-label">Value</label>
-                      </div>
-                      {/* delete */}
-                      <div>
-                        {fields.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDeleteOptionIndex(index);
-                              setShowDeleteOptionModal(true);
-                            }}
-                            className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600 transition-all duration-200 hover:border-red-300 hover:bg-red-100 hover:text-red-700"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        )}
-                      </div>
+            <div className="space-y-3">
+              {fields.map((field, index) => (
+                <div
+                  key={field.id}
+                  className="rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] items-end gap-4">
+                    {/* Label */}
+                    <div className="form-group w-full min-w-0">
+                      <input
+                        {...register(`items.${index}.label`, {
+                          required: "Label is required",
+                          onChange: (e) =>
+                            setValue(`items.${index}.value`, e.target.value),
+                        })}
+                        placeholder=" "
+                        className="form-input w-full"
+                      />
+                      <label className="form-label">Label</label>
+                      {errors.items?.[index]?.label && (
+                        <p className="text-xs text-red-500 mt-1">
+                          {errors.items[index].label.message}
+                        </p>
+                      )}
                     </div>
 
-                    {/* <div className="flex justify-between items-center ">
-                     
+                    {/* Value */}
+                    <div className="form-group w-full min-w-0">
+                      <input
+                        {...register(`items.${index}.value`, {
+                          required: "Value is required",
+                        })}
+                        placeholder=" "
+                        className="form-input w-full"
+                      />
+                      <label className="form-label">Value</label>
+                      {errors.items?.[index]?.value && (
+                        <p className="text-xs text-red-500 mt-1">
+                          {errors.items[index].value.message}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Delete */}
+                    <div className="flex justify-end">
                       {fields.length > 1 && (
                         <button
                           type="button"
-                          onClick={() => remove(index)}
-                          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-600 transition-all duration-200 hover:border-red-300 hover:bg-red-100 hover:text-red-700"
+                          onClick={() => {
+                            setDeleteOptionIndex(index);
+                            setShowDeleteOptionModal(true);
+                          }}
+                          className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
                         >
                           <Trash2 size={16} />
-                          Delete Option
+                          <span>Delete</span>
                         </button>
                       )}
-                    </div> */}
+                    </div>
                   </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold text-lg"></h3>
-                <button
-                  type="button"
-                  onClick={() =>
-                    append({
-                      label: "",
-                      value: "",
-                      code: "",
-                      displayOrder: fields.length + 1,
-                      isDefault: false,
-                      isActive: true,
-                    })
-                  }
-                  className=" px-2 mt-2 rounded-lg font-bold cursor-pointer"
-                >
-                  + Add Option
-                </button>
-              </div>
+                </div>
+              ))}
             </div>
-
-            {/* Default */}
-            {/* <div>
-              <label className="flex cursor-pointer items-center gap-3">
-                <input type="checkbox" {...register("isDefault")} />
-
-                <span className="text-sm font-medium">Default Value</span>
-              </label>
-            </div> */}
-
-            {/* Status */}
-            {/* <div>
-              <label className="flex cursor-pointer items-center gap-3">
-                <input type="checkbox" {...register("isActive")} />
-
-                <span className="text-sm font-medium">Active</span>
-              </label>
-            </div> */}
           </div>
         </div>
 
