@@ -10,7 +10,7 @@ import {
     useElectricityBillData,
 
 } from "./services";
-
+import EBInfoMobileCard from "./EBInfoMobileCard";
 import Select from "react-select";
 import { toast } from "react-toastify";
 import { selectStyles } from "../../utils/selectStyles";
@@ -321,577 +321,506 @@ function EBInfoList() {
         }
     }, [billingMonth]);
     return (
-        <div className="space-y-5">
+      <div className="space-y-5">
+        {/* ================= HEADER ================= */}
 
-            {/* ================= HEADER ================= */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-300 px-3 py-3 sm:px-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold">
+                Electricity Bill Info
+              </h1>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 py-2">
+              <p className="text-sm text-gray-500">
+                Manage monthly electricity bill data
+              </p>
+            </div>
+          </div>
+        </div>
 
-                <div className="flex justify-between items-center">
+        {/* ================= TABLE ================= */}
 
-                    <div>
-                        <h1 className="text-2xl font-bold">
-                            Electricity Bill Info
-                        </h1>
+        <div className="bg-white rounded-xl border shadow-sm overflow-hidden flex flex-col min-h-[75vh] lg:h-[75vh]">
+          {/* ================= SEARCH + MONTH ================= */}
 
-                        <p className="text-sm text-gray-500">
-                            Manage monthly electricity bill data
-                        </p>
-                    </div>
+          <div className="border-b border-gray-200 px-3 py-3">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-3 min-w-0">
+              {/* SEARCH */}
+              <div className="relative w-full lg:w-80 lg:shrink-0">
+                <Search
+                  size={18}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                />
+
+                <input
+                  className="border px-3 py-2 pl-10 pr-10 rounded-lg w-full"
+                  placeholder="Search Property..."
+                  value={search}
+                  onChange={(e) => handleSearch(e.target.value)}
+                />
+
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setCurrentPage(1);
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {/* FILTER CHIPS */}
+              {filterLabels.length > 0 && (
+                <div className="w-full min-w-0 lg:flex-1">
+                  <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 lg:pb-0">
+                    {filterLabels.map((filter) => (
+                      <div
+                        key={filter.key}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-xs shadow-sm"
+                      >
+                        <span className="font-semibold text-slate-500">
+                          {filter.label.split(" : ")[0]}:
+                        </span>
+
+                        <span className="max-w-28 truncate font-medium text-slate-800">
+                          {filter.label.split(" : ").slice(1).join(" : ")}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => removeFilter(filter.key)}
+                          className="ml-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-red-100 hover:text-red-600"
+                          aria-label={`Remove ${filter.key} filter`}
+                        >
+                          <X size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {selectedProperties.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowTransferModal(true)}
+                  className="border border-gray-300 text-gray-500 px-4 py-2 rounded-lg"
+                >
+                  Transfer ({selectedProperties.length})
+                </button>
+              )}
+              {/* MONTH + RESET + FILTER BUTTONS */}
+              <div className="flex w-full items-center gap-2 lg:ml-auto lg:w-auto lg:shrink-0">
+                <div className="has-value min-w-0 flex-1 lg:flex-none">
+                  <label className="datepicker-label">Month</label>
+                  <DatePicker
+                    selected={selectedMonth}
+                    onChange={handleMonthChange}
+                    dateFormat="MMM yyyy"
+                    showMonthYearPicker
+                    className="custom-datepicker w-full"
+                    placeholderText="Select Month"
+                  />
                 </div>
 
+                {filterLabels.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="flex-1 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 lg:flex-none"
+                  >
+                    Reset
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setFilterOpen(true)}
+                  className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 lg:flex-none"
+                >
+                  <span className="flex items-center justify-center gap-2">
+                    <Filter size={16} />
+                    Filters
+                  </span>
+                </button>
+              </div>
             </div>
+          </div>
 
-            {/* ================= TABLE ================= */}
+          {/* ================= TABLE CONTENT ================= */}
 
-            <div className="bg-white rounded-xl border shadow-sm overflow-hidden flex flex-col h-[75vh]">
+          <div className="flex-1 overflow-auto">
+            {/* DESKTOP TABLE */}
+            <div className="hidden lg:block h-full overflow-auto">
+              <table className="w-max min-w-full">
+                <thead className="sticky top-0 z-40 bg-gray-100 whitespace-nowrap">
+                  <tr>
+                    <th className="p-3 text-center">
+                      <input
+                        type="checkbox"
+                        checked={
+                          apiData.length > 0 &&
+                          apiData.every((item) =>
+                            selectedProperties.includes(item.propertyId?._id),
+                          )
+                        }
+                        onChange={(e) => handleSelectAll(e.target.checked)}
+                        className="w-4 h-4 cursor-pointer"
+                      />
+                    </th>
 
-                {/* ================= SEARCH + MONTH ================= */}
+                    <th className="p-3 text-left">Property Code</th>
 
-                <div className="border-b border-gray-200 px-3 py-3">
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-3">
-                        {/* SEARCH */}
-                        <div className="relative w-full lg:w-80 lg:shrink-0">
-                            <Search
-                                size={18}
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-                            />
+                    <th className="p-3 text-left">EB Cycle</th>
 
+                    <th className="p-3 text-left">Sub Meter Details</th>
+
+                    <th className="p-3 text-left">EB Caln Date</th>
+
+                    <th className="p-3 text-left">Flat Units</th>
+
+                    <th className="p-3 text-left">Flat EB</th>
+
+                    <th className="p-3 text-left">Assignee</th>
+
+                    <th className="p-3 text-left">reviewer</th>
+
+                    <th className="p-3 text-left">Attachment</th>
+
+                    <th className="p-3 text-left">Status</th>
+
+                    <th className="p-3 text-left">WorkLog</th>
+
+                    <th className="sticky right-0 bg-gray-100 p-3 text-center shadow-md">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                {isLoading ? (
+                  <TableSkeleton rows={13} columns={13} />
+                ) : (
+                  <tbody>
+                    {paginatedData.length > 0 ? (
+                      paginatedData.map((item) => (
+                        <tr
+                          key={item.propertyId?._id}
+                          className="border-t border-gray-300 hover:bg-gray-50 whitespace-nowrap"
+                        >
+                          <td className="p-3 text-center">
                             <input
-                                className="border px-3 py-2 pl-10 pr-10 rounded-lg w-full"
-                                placeholder="Search Property..."
-                                value={search}
-                                onChange={(e) => handleSearch(e.target.value)}
+                              type="checkbox"
+                              checked={selectedProperties.includes(
+                                item.propertyId?._id,
+                              )}
+                              onChange={() =>
+                                handleSelectProperty(item.propertyId?._id)
+                              }
+                              className="w-4 h-4 cursor-pointer"
                             />
+                          </td>
 
-                            {search && (
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setSearch("");
-                                        setCurrentPage(1);
-                                    }}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-red-500"
-                                >
-                                    ✕
-                                </button>
+                          <td className="p-3 font-semibold">
+                            {item.propertyId?.propertyCode || "-"}
+                          </td>
+
+                          <td className="p-3">{item.EBCycle ?? "-"}</td>
+
+                          <td
+                            className="p-3 max-w-30 truncate"
+                            title={item.SubMeterDetails || "-"}
+                          >
+                            {item.SubMeterDetails || "-"}
+                          </td>
+
+                          <td className="p-3">{item.EBCalnDate ?? "-"}</td>
+
+                          <td className="p-3">{item.flatUnits ?? "-"}</td>
+
+                          <td className="p-3">{item.flatEB ?? "-"}</td>
+
+                          <td className="p-3">{item.assignee || "-"}</td>
+
+                          <td className="p-3">{item.reviewer || "-"}</td>
+
+                          <td className="p-3">
+                            <div className="inline-flex">
+                              <TableFilePreview files={item.attachment} />
+                            </div>
+                          </td>
+
+                          <td className="p-3">
+                            {item.status ? (
+                              <span
+                                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                  item.status === "Submitted"
+                                    ? "bg-green-100 text-green-700"
+                                    : "bg-yellow-100 text-yellow-700"
+                                }`}
+                              >
+                                {item.status}
+                              </span>
+                            ) : (
+                              "-"
                             )}
-                        </div>
+                          </td>
 
-                        {/* FILTER CHIPS */}
-                        {filterLabels.length > 0 && (
-                            <div className="w-full min-w-0 lg:flex-1">
-                                <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 lg:pb-0">
-                                    {filterLabels.map((filter) => (
-                                        <div
-                                            key={filter.key}
-                                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-2 text-xs shadow-sm"
-                                        >
-                                            <span className="font-semibold text-slate-500">
-                                                {filter.label.split(" : ")[0]}:
-                                            </span>
+                          <td className="px-2">
+                            {item.workLogs?.length > 0 ? (
+                              <div className="group relative cursor-pointer">
+                                {/* Short Text */}
+                                <div className="truncate max-w-28 text-xs">
+                                  {
+                                    [...item.workLogs].sort(
+                                      (a, b) =>
+                                        new Date(b.createdAt) -
+                                        new Date(a.createdAt),
+                                    )[0]?.message
+                                  }
+                                </div>
 
-                                            <span className="max-w-28 truncate font-medium text-slate-800">
-                                                {filter.label.split(" : ").slice(1).join(" : ")}
-                                            </span>
-
-                                            <button
-                                                type="button"
-                                                onClick={() => removeFilter(filter.key)}
-                                                className="ml-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-red-100 hover:text-red-600"
-                                                aria-label={`Remove ${filter.key} filter`}
-                                            >
-                                                <X size={13} />
-                                            </button>
+                                {/* Hover Popup */}
+                                <div className="absolute right-0 top-4 hidden group-hover:block bg-white border shadow-xl rounded-lg p-3 w-80 max-h-62.5 overflow-y-auto whitespace-pre-line text-xs z-50">
+                                  {[...item.workLogs]
+                                    .sort(
+                                      (a, b) =>
+                                        new Date(b.createdAt) -
+                                        new Date(a.createdAt),
+                                    )
+                                    .map((log, index) => (
+                                      <div
+                                        key={log._id || index}
+                                        className="mb-3"
+                                      >
+                                        <div className="text-gray-700">
+                                          {log.createdBy}
+                                          <span className="mx-1">•</span>
+                                          {formatDateAndTime(log.createdAt)}
                                         </div>
+
+                                        <div className="mt-1 font-medium">
+                                          {log.message}
+                                        </div>
+                                      </div>
                                     ))}
                                 </div>
-                            </div>
-                        )}
-                        {selectedProperties.length > 0 && (
-                            <button
-                                type="button"
-                                onClick={() => setShowTransferModal(true)}
-                                className="border border-gray-300 text-gray-500 px-4 py-2 rounded-lg"
-                            >
-                                Transfer ({selectedProperties.length})
-                            </button>
-                        )}
-                        {/* MONTH + RESET + FILTER BUTTONS */}
-                        <div className="flex w-full items-center gap-2 lg:ml-auto lg:w-auto lg:shrink-0">
-                            <div className="has-value min-w-0">
-                                <label className="datepicker-label">Month</label>
-                                <DatePicker
-                                    selected={selectedMonth}
-                                    onChange={handleMonthChange}
-                                    dateFormat="MMM yyyy"
-                                    showMonthYearPicker
-                                    className="custom-datepicker"
-                                    placeholderText="Select Month"
-                                />
-                            </div>
-
-                            {filterLabels.length > 0 && (
-                                <button
-                                    type="button"
-                                    onClick={handleReset}
-                                    className="flex-1 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 lg:flex-none"
-                                >
-                                    Reset
-                                </button>
+                              </div>
+                            ) : (
+                              <div className="text-xs text-gray-500">-</div>
                             )}
-
-                            <button
-                                type="button"
-                                onClick={() => setFilterOpen(true)}
-                                className="flex-1 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 lg:flex-none"
-                            >
-                                <span className="flex items-center justify-center gap-2">
-                                    <Filter size={16} />
-                                    Filters
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* ================= TABLE CONTENT ================= */}
-
-                <div className="flex-1 overflow-auto">
-
-
-
-                    <table className="w-max min-w-full">
-
-                        <thead className="sticky top-0 z-40 bg-gray-100 whitespace-nowrap">
-
-                            <tr>
-                                <th className="p-3 text-center">
-                                    <input
-                                        type="checkbox"
-                                        checked={
-                                            apiData.length > 0 &&
-                                            apiData.every((item) =>
-                                                selectedProperties.includes(
-                                                    item.propertyId?._id
-                                                )
-                                            )
-                                        }
-                                        onChange={(e) =>
-                                            handleSelectAll(e.target.checked)
-                                        }
-                                        className="w-4 h-4 cursor-pointer"
-                                    />
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    Property Code
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    EB Cycle
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    Sub Meter Details
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    EB Caln Date
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    Flat Units
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    Flat EB
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    Assignee
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    reviewer
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    Attachment
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    Status
-                                </th>
-
-                                <th className="p-3 text-left">
-                                    WorkLog
-                                </th>
-
-                                <th className="sticky right-0 bg-gray-100 p-3 text-center shadow-md">
-                                    Actions
-                                </th>
-
-                            </tr>
-
-                        </thead>
-                        {isLoading ? (
-
-                            <TableSkeleton rows={13} columns={13} />
-
-                        ) : (
-                            <tbody>
-
-                                {paginatedData.length > 0 ? (
-
-                                    paginatedData.map((item) => (
-
-                                        <tr
-                                            key={item.propertyId?._id}
-                                            className="border-t border-gray-300 hover:bg-gray-50 whitespace-nowrap"
-                                        >
-                                            <td className="p-3 text-center">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedProperties.includes(
-                                                        item.propertyId?._id
-                                                    )}
-                                                    onChange={() =>
-                                                        handleSelectProperty(
-                                                            item.propertyId?._id
-                                                        )
-                                                    }
-                                                    className="w-4 h-4 cursor-pointer"
-                                                />
-                                            </td>
-
-                                            <td className="p-3 font-semibold">
-                                                {item.propertyId?.propertyCode || "-"}
-                                            </td>
-
-                                            <td className="p-3">
-                                                {item.EBCycle ?? "-"}
-                                            </td>
-
-                                            <td
-                                                className="p-3 max-w-30 truncate"
-                                                title={item.SubMeterDetails || "-"}
-                                            >
-                                                {item.SubMeterDetails || "-"}
-                                            </td>
-
-                                            <td className="p-3">
-                                                {item.EBCalnDate ?? "-"}
-                                            </td>
-
-                                            <td className="p-3">
-                                                {item.flatUnits ?? "-"}
-                                            </td>
-
-                                            <td className="p-3">
-                                                {item.flatEB ?? "-"}
-                                            </td>
-
-                                            <td className="p-3">
-                                                {item.assignee || "-"}
-                                            </td>
-
-                                            <td className="p-3">
-                                                {item.reviewer || "-"}
-                                            </td>
-
-                                            <td className="p-3">
-                                                <div className="inline-flex">
-                                                    <TableFilePreview files={item.attachment} />
-                                                </div>
-                                            </td>
-
-                                            <td className="p-3">
-
-                                                {item.status ? (
-
-                                                    <span
-                                                        className={`px-3 py-1 rounded-full text-xs font-semibold ${item.status === "Submitted"
-                                                            ? "bg-green-100 text-green-700"
-                                                            : "bg-yellow-100 text-yellow-700"
-                                                            }`}
-                                                    >
-                                                        {item.status}
-                                                    </span>
-
-                                                ) : (
-                                                    "-"
-                                                )}
-
-                                            </td>
-
-                                            <td className="px-2">
-                                                {item.workLogs?.length > 0 ? (
-                                                    <div className="group relative cursor-pointer">
-                                                        {/* Short Text */}
-                                                        <div className="truncate max-w-28 text-xs">
-                                                            {[...item.workLogs]
-                                                                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[0]?.message}
-                                                        </div>
-
-                                                        {/* Hover Popup */}
-                                                        <div className="absolute right-0 top-4 hidden group-hover:block bg-white border shadow-xl rounded-lg p-3 w-80 max-h-62.5 overflow-y-auto whitespace-pre-line text-xs z-50">
-                                                            {[...item.workLogs]
-                                                                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-                                                                .map((log, index) => (
-                                                                    <div key={log._id || index} className="mb-3">
-                                                                        <div className="text-gray-700">
-                                                                            {log.createdBy}
-                                                                            <span className="mx-1">•</span>
-                                                                            {formatDateAndTime(log.createdAt)}
-                                                                        </div>
-
-                                                                        <div className="mt-1 font-medium">
-                                                                            {log.message}
-                                                                        </div>
-                                                                    </div>
-                                                                ))}
-                                                        </div>
-                                                    </div>
-                                                ) : (
-                                                    <div className="text-xs text-gray-500">-</div>
-                                                )}
-                                            </td>
-
-                                            {/* ================= ACTION ================= */}
-
-                                            <td className="sticky right-0 z-20 bg-white p-3 shadow-md">
-
-                                                <div className="flex justify-center gap-2">
-
-                                                    {item.monthlyRecordId ? (
-
-                                                        <Link
-                                                            to={`/eb-info/edit/${item.monthlyRecordId}`}
-                                                        >
-
-                                                            <button
-                                                                type="button"
-                                                                className="p-2 bg-yellow-100 rounded-lg hover:bg-yellow-200"
-                                                                title="Update"
-                                                            >
-                                                                <Pencil size={16} />
-                                                            </button>
-
-                                                        </Link>
-
-                                                    ) : (
-
-                                                        <Link
-                                                            to="/eb-info/create"
-                                                            state={{
-                                                                propertyId: item.propertyId,
-
-                                                                billingMonth:
-                                                                    item.billingMonth,
-
-                                                                EBCycle:
-                                                                    item.EBCycle,
-                                                            }}
-                                                        >
-
-                                                            <button
-                                                                type="button"
-                                                                className="p-2 bg-green-100 rounded-lg hover:bg-green-200"
-                                                                title="Create"
-                                                            >
-                                                                <Save size={16} />
-                                                            </button>
-
-                                                        </Link>
-
-                                                    )}
-
-                                                </div>
-
-                                            </td>
-
-                                        </tr>
-
-                                    ))
-
-                                ) : (
-
-                                    <tr>
-
-                                        <td colSpan={9}>
-
-                                            <NoDataFound
-                                                title="No Properties Found"
-                                                description="Try searching different property codes"
-                                            />
-
-                                        </td>
-
-                                    </tr>
-
-                                )}
-
-                            </tbody>
-                        )}
-                    </table>
-
-
-
-                </div>
-
-                {/* ================= PAGINATION ================= */}
-
-                <div className="border-t p-3 flex justify-between items-center">
-
-                    <span className="text-sm text-gray-500">
-
-                        Showing{" "}
-
-                        {totalRecords === 0
-                            ? 0
-                            : (currentPage - 1) *
-                            rowsPerPage +
-                            1}
-
-                        {" - "}
-
-                        {Math.min(
-                            currentPage * rowsPerPage,
-                            totalRecords
-                        )}
-
-                        {" of "}
-
-                        {totalRecords}
-
-                    </span>
-                    <Pagination
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        onPageChange={setCurrentPage}
-                    />
-
-                </div>
+                          </td>
+
+                          {/* ================= ACTION ================= */}
+
+                          <td className="sticky right-0 z-20 bg-white p-3 shadow-md">
+                            <div className="flex justify-center gap-2">
+                              {item.monthlyRecordId ? (
+                                <Link
+                                  to={`/eb-info/edit/${item.monthlyRecordId}`}
+                                >
+                                  <button
+                                    type="button"
+                                    className="p-2 bg-yellow-100 rounded-lg hover:bg-yellow-200"
+                                    title="Update"
+                                  >
+                                    <Pencil size={16} />
+                                  </button>
+                                </Link>
+                              ) : (
+                                <Link
+                                  to="/eb-info/create"
+                                  state={{
+                                    propertyId: item.propertyId,
+
+                                    billingMonth: item.billingMonth,
+
+                                    EBCycle: item.EBCycle,
+                                  }}
+                                >
+                                  <button
+                                    type="button"
+                                    className="p-2 bg-green-100 rounded-lg hover:bg-green-200"
+                                    title="Create"
+                                  >
+                                    <Save size={16} />
+                                  </button>
+                                </Link>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={9}>
+                          <NoDataFound
+                            title="No Properties Found"
+                            description="Try searching different property codes"
+                          />
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                )}
+              </table>{" "}
             </div>
-            <EBInfoFilter
-                isOpen={filterOpen}
-                onClose={() => setFilterOpen(false)}
-                apiData={apiData}
-                onApply={(data) => {
-                    setFilters(data);
-                    setCurrentPage(1);
-                }}
-                handleReset={handleReset}
-                resetTrigger={resetTrigger}
-            />
+            {/* ================= MOBILE CARDS ================= */}
 
-            {showTransferModal && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40">
-                    <div className="bg-white w-[420px] rounded-xl shadow-xl p-5">
-
-                        <div className="flex justify-between items-center mb-5">
-                            <div>
-                                <h2 className="text-lg font-semibold">
-                                    Transfer Properties
-                                </h2>
-
-                                <p className="text-sm text-gray-500">
-                                    {selectedProperties.length}{" "}
-                                    {selectedProperties.length > 1
-                                        ? "properties"
-                                        : "property"}{" "}
-                                    selected
-                                </p>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setShowTransferModal(false);
-                                    setSelectedAssignee(null);
-                                    setTransferComment("");
-                                }}
-                                className="text-gray-500 hover:text-red-500 text-xl"
-                            >
-                                ✕
-                            </button>
-                        </div>
-
-                        <div className="mb-4">
-                            <div
-                                className={`select-group ${selectedAssignee ? "has-value" : ""
-                                    }`}
-                            >
-                                <label className="select-label form-label required-label">
-                                    Select Assignee
-                                </label>
-
-                                <Select
-                                    value={selectedAssignee}
-                                    onChange={setSelectedAssignee}
-                                    options={assigneeOptions}
-                                    placeholder=""
-                                    isClearable
-                                    styles={selectStyles}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="mb-5">
-                            <div className="form-group">
-                                <textarea
-                                    value={transferComment}
-                                    onChange={(e) =>
-                                        setTransferComment(e.target.value)
-                                    }
-                                    className="form-input resize-none"
-                                    placeholder=" "
-                                    rows={3}
-                                />
-
-                                <label className="form-label required-label">
-                                    Transfer Comment
-                                </label>
-                            </div>
-                        </div>
-
-                        <div className="flex justify-end gap-2">
-
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setShowTransferModal(false);
-                                    setSelectedAssignee(null);
-                                    setTransferComment("");
-                                }}
-                                className="border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-100"
-                            >
-                                Cancel
-                            </button>
-
-                            <button
-                                type="button"
-                                disabled={
-                                    !selectedAssignee ||
-                                    !transferComment.trim() ||
-                                    isTransferPending
-                                }
-                                onClick={handleTransfer}
-                                className="theme-btn text-white px-4 py-2 rounded-lg disabled:opacity-50"
-                            >
-                                {isTransferPending
-                                    ? "Transferring..."
-                                    : "Transfer"}
-                            </button>
-
-                        </div>
-
-                    </div>
+            <div className="lg:hidden p-3 space-y-3">
+              {isLoading ? (
+                <div className="space-y-3">
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="h-64 rounded-xl border border-gray-200 bg-gray-100 animate-pulse"
+                    />
+                  ))}
                 </div>
-            )}
+              ) : paginatedData.length > 0 ? (
+                paginatedData.map((item) => (
+                  <EBInfoMobileCard
+                    key={item.propertyId?._id}
+                    item={item}
+                    selectedProperties={selectedProperties}
+                    handleSelectProperty={handleSelectProperty}
+                  />
+                ))
+              ) : (
+                <NoDataFound
+                  title="No Properties Found"
+                  description="Try searching different property codes"
+                />
+              )}
+            </div>
+          </div>
 
+          {/* ================= PAGINATION ================= */}
+
+          <div className="border-t p-3 flex flex-col sm:flex-row gap-3 justify-between items-center">
+            <span className="text-sm text-gray-500">
+              Showing{" "}
+              {totalRecords === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1}
+              {" - "}
+              {Math.min(currentPage * rowsPerPage, totalRecords)}
+              {" of "}
+              {totalRecords}
+            </span>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </div>
         </div>
+
+        <EBInfoFilter
+          isOpen={filterOpen}
+          onClose={() => setFilterOpen(false)}
+          apiData={apiData}
+          onApply={(data) => {
+            setFilters(data);
+            setCurrentPage(1);
+          }}
+          handleReset={handleReset}
+          resetTrigger={resetTrigger}
+        />
+
+        {showTransferModal && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40">
+            <div className="bg-white w-[calc(100%-24px)] max-w-[420px] rounded-xl shadow-xl p-4 sm:p-5 max-h-[90vh] overflow-y-auto">
+              <div className="flex justify-between items-center mb-5">
+                <div>
+                  <h2 className="text-lg font-semibold">Transfer Properties</h2>
+
+                  <p className="text-sm text-gray-500">
+                    {selectedProperties.length}{" "}
+                    {selectedProperties.length > 1 ? "properties" : "property"}{" "}
+                    selected
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowTransferModal(false);
+                    setSelectedAssignee(null);
+                    setTransferComment("");
+                  }}
+                  className="text-gray-500 hover:text-red-500 text-xl"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="mb-4">
+                <div
+                  className={`select-group ${
+                    selectedAssignee ? "has-value" : ""
+                  }`}
+                >
+                  <label className="select-label form-label required-label">
+                    Select Assignee
+                  </label>
+
+                  <Select
+                    value={selectedAssignee}
+                    onChange={setSelectedAssignee}
+                    options={assigneeOptions}
+                    placeholder=""
+                    isClearable
+                    styles={selectStyles}
+                  />
+                </div>
+              </div>
+
+              <div className="mb-5">
+                <div className="form-group">
+                  <textarea
+                    value={transferComment}
+                    onChange={(e) => setTransferComment(e.target.value)}
+                    className="form-input resize-none"
+                    placeholder=" "
+                    rows={3}
+                  />
+
+                  <label className="form-label required-label">
+                    Transfer Comment
+                  </label>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowTransferModal(false);
+                    setSelectedAssignee(null);
+                    setTransferComment("");
+                  }}
+                  className="border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-100"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  disabled={
+                    !selectedAssignee ||
+                    !transferComment.trim() ||
+                    isTransferPending
+                  }
+                  onClick={handleTransfer}
+                  className="theme-btn text-white px-4 py-2 rounded-lg disabled:opacity-50"
+                >
+                  {isTransferPending ? "Transferring..." : "Transfer"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     );
 }
 

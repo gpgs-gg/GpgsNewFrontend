@@ -74,13 +74,32 @@ const TicketsList = () => {
   const rowsPerPage = 10;
   const debouncedSearch = useDebounce(search);
 
-  const { data: apiResponse, isPending: isTicketData } = useTicketsData({
-    page: currentPage,
-    limit: rowsPerPage,
-    search: debouncedSearch,
-    ...filters,
-    ...(selectedTicketTab !== "all" ? { createdBy: selectedTicketTab } : {}),
-  });
+ const isTodayTarget = selectedTicketTab === "todayTarget";
+
+ const today = new Date();
+ const todayDate = [
+   today.getFullYear(),
+   String(today.getMonth() + 1).padStart(2, "0"),
+   String(today.getDate()).padStart(2, "0"),
+ ].join("-");
+
+ const { data: apiResponse, isPending: isTicketData } = useTicketsData({
+   page: currentPage,
+   limit: rowsPerPage,
+   search: debouncedSearch,
+   ...filters,
+
+   ...(selectedTicketTab !== "all" && !isTodayTarget
+     ? { createdBy: selectedTicketTab }
+     : {}),
+
+   ...(isTodayTarget
+     ? {
+         targetDateFrom: todayDate,
+         targetDateTo: todayDate,
+       }
+     : {}),
+ });
   const apiData = apiResponse?.data || [];
   const totalPages = apiResponse?.totalPages || 1;
   const totalRecords = apiResponse?.totalRecords || 0;
@@ -495,6 +514,7 @@ const TicketsList = () => {
                       { label: "ALL", value: "all" },
                       { label: "CLIENTS TKT ", value: "Client" },
                       { label: "GPGS TKT", value: "Employee" },
+                      { label: "TODAY'S TARGET", value: "todayTarget" },
                     ].map((tab) => (
                       <button
                         key={tab.value}
@@ -504,14 +524,15 @@ const TicketsList = () => {
                           updateTicketsState({ currentPage: 1 });
                           setSelectedTickets(new Set());
                         }}
-                        className={`flex cursor-pointer items-center font-bold gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm transition ${selectedTicketTab === tab.value
-                          ? tab.value === "Clients"
-                            ? "border-green-300 bg-green-50 text-green-700"
-                            : tab.value === "Employee"
+                        className={`flex cursor-pointer items-center font-bold gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm transition ${
+                          selectedTicketTab === tab.value
+                            ? tab.value === "Clients"
                               ? "border-green-300 bg-green-50 text-green-700"
-                              : "border-green-300 bg-green-50 text-green-700"
-                          : "border-gray-300 text-gray-700 hover:bg-gray-50"
-                          }`}
+                              : tab.value === "Employee"
+                                ? "border-green-300 bg-green-50 text-green-700"
+                                : "border-green-300 bg-green-50 text-green-700"
+                            : "border-gray-300 text-gray-700 hover:bg-gray-50"
+                        }`}
                       >
                         {tab.label}
                       </button>
@@ -652,8 +673,10 @@ const TicketsList = () => {
                               }
 
                               // Resolved on time
-                              if (item.status === "Resolved" ||
-                                item.status === "Closed") {
+                              if (
+                                item.status === "Resolved" ||
+                                item.status === "Closed"
+                              ) {
                                 return "bg-green-200";
                               }
 
@@ -851,16 +874,18 @@ const TicketsList = () => {
                                       return (
                                         <div
                                           key={log._id || index}
-                                          className={`flex mb-3 ${isClient
-                                            ? "justify-start"
-                                            : "justify-end"
-                                            }`}
+                                          className={`flex mb-3 ${
+                                            isClient
+                                              ? "justify-start"
+                                              : "justify-end"
+                                          }`}
                                         >
                                           <div
-                                            className={`max-w-[90%] rounded-lg px-2.5 py-2 ${isClient
-                                              ? "bg-blue-50 border border-blue-200"
-                                              : "bg-gray-50 border border-gray-200"
-                                              }`}
+                                            className={`max-w-[90%] rounded-lg px-2.5 py-2 ${
+                                              isClient
+                                                ? "bg-blue-50 border border-blue-200"
+                                                : "bg-gray-50 border border-gray-200"
+                                            }`}
                                           >
                                             <div className="text-gray-700 font-medium">
                                               {log.createdBy || "System"}
@@ -892,11 +917,14 @@ const TicketsList = () => {
                               <div className="flex justify-center gap-2">
                                 {/* View */}
                                 {canViewTicket && (
-                                  <Link to={`/tickets/edit/${item._id}`} state={{
+                                  <Link
+                                    to={`/tickets/edit/${item._id}`}
+                                    state={{
                                       filters,
                                       search: debouncedSearch,
                                       selectedTicketTab,
-                                    }}>
+                                    }}
+                                  >
                                     <button className="p-2 bg-blue-100 rounded-lg hover:bg-blue-200">
                                       <Eye size={16} />
                                     </button>
@@ -909,7 +937,8 @@ const TicketsList = () => {
                                     to={`/tickets/edit/${item._id}`}
                                     state={{
                                       filters,
-                                      search: debouncedSearch, selectedTicketTab,
+                                      search: debouncedSearch,
+                                      selectedTicketTab,
                                     }}
                                   >
                                     <button className="p-2 bg-yellow-100 rounded-lg hover:bg-yellow-200">

@@ -99,7 +99,7 @@ const EmployeeDocumentDashboardModal = ({ isOpen, onClose, stats = {} }) => {
         </div>
 
         {/* Summary */}
-        <div className="grid grid-cols-2 gap-2 border-b border-slate-100 p-3 sm:grid-cols-4">
+        {/* <div className="grid grid-cols-2 gap-2 border-b border-slate-100 p-3 sm:grid-cols-4">
           {[
             {
               label: "Total Employees",
@@ -134,10 +134,10 @@ const EmployeeDocumentDashboardModal = ({ isOpen, onClose, stats = {} }) => {
               </p>
             </div>
           ))}
-        </div>
+        </div> */}
 
         {/* Tabs */}
-        <div className="flex gap-2 overflow-x-auto border-b border-slate-200 px-3 pt-3">
+        <div className="flex gap-2 h-10 border-b border-slate-200 px-3 pt-3">
           {tabs.map((tab) => (
             <button
               type="button"

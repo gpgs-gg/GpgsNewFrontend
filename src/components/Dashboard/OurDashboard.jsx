@@ -270,7 +270,7 @@ function OurDashboard() {
     isEmployeeDocumentLoading;
 
   return (
- <main className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-2">
+    <main className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-2">
       {dashboardLoading ? (
         <div className="col-span-full">
           <DashboardCardSkeleton count={4} />
@@ -345,8 +345,8 @@ function OurDashboard() {
             {/* Rent Hike List */}
             <div
               className={`grid transition-all duration-300 ease-in-out ${showRentHikeList
-                  ? "grid-rows-[1fr] opacity-100"
-                  : "grid-rows-[0fr] opacity-0"
+                ? "grid-rows-[1fr] opacity-100"
+                : "grid-rows-[0fr] opacity-0"
                 }`}
             >
               <div className="min-h-0 overflow-hidden">
@@ -439,16 +439,16 @@ function OurDashboard() {
                       >
                         <span
                           className={`pointer-events-none absolute left-0.5 h-3 w-3 rounded-full bg-white shadow-md ring-0 transition-transform duration-200 ${uniquePropertyOnly
-                              ? "translate-x-5"
-                              : "translate-x-0"
+                            ? "translate-x-5"
+                            : "translate-x-0"
                             }`}
                         />
                       </button>
 
                       <span
                         className={`text-[10px] font-bold ${uniquePropertyOnly
-                            ? "text-rose-600"
-                            : "text-slate-400"
+                          ? "text-rose-600"
+                          : "text-slate-400"
                           }`}
                       ></span>
                     </label>
@@ -590,9 +590,9 @@ function OurDashboard() {
 
                   <div className="flex  items-center justify-center gap-1">
                     <span className="text-2xl font-bold text-red-600">
-                     {isClientDocumentLoading
+                      ({isClientDocumentLoading
                         ? "..."
-                        : (clientDocumentStats?.expiredClients ?? 0)}
+                        : (clientDocumentStats?.expiredClients ?? 0)})
                     </span>
                     <span>Agreement Expired Clients</span>
                   </div>
@@ -617,7 +617,7 @@ function OurDashboard() {
                 >
                   <div className="flex items-center justify-center gap-1">
                     <span className="text-2xl font-bold text-amber-600">
-                      {isClientDocumentLoading ? "..." : upcomingExpiryClients}
+                      ({isClientDocumentLoading ? "..." : upcomingExpiryClients})
                     </span>
                     <span>Upcoming Expiry</span>
                   </div>
@@ -689,8 +689,8 @@ function OurDashboard() {
             {/* Expandable Document Details - Outside Summary Card */}
             <div
               className={`grid transition-all duration-300 ease-in-out ${showClientDocumentDetails
-                  ? "grid-rows-[1fr] opacity-100"
-                  : "grid-rows-[0fr] opacity-0"
+                ? "grid-rows-[1fr] opacity-100"
+                : "grid-rows-[0fr] opacity-0"
                 }`}
             >
               <div className="min-h-0 overflow-hidden">
@@ -831,7 +831,7 @@ function OurDashboard() {
               {/* Summary */}
               {/* Summary */}
               <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            
+
                 <div>
                   <p className="text-[10px] font-medium text-slate-500">
                     Submitted
@@ -857,7 +857,7 @@ function OurDashboard() {
                   <p className="mt-1 text-xl font-bold text-amber-600">
                     {isPropertyAgreementLoading ? "..." : upcomingExpiryCount}
                   </p>
-               
+
                 </div>
               </div>
               {/* Completion */}

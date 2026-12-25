@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { X, Search, Users, UserRound } from "lucide-react";
+import { formatDate } from "../../utils/dateFormatter";
 
 const ClientDocumentRemainingModal = ({ isOpen, onClose, document }) => {
   const [search, setSearch] = useState("");
@@ -132,7 +133,7 @@ const ClientDocumentRemainingModal = ({ isOpen, onClose, document }) => {
                           <span>
                             Agreement Expiry:{" "}
                             <span className="font-semibold text-slate-700">
-                              {client.agreementLastDate || "—"}
+                              {formatDate(client.agreementLastDate) || "—"}
                             </span>
                           </span>
                         )}

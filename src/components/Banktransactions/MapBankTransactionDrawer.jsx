@@ -35,6 +35,7 @@ const loadPropertyOptions = async (search, loadedOptions, { page }) => {
     },
   };
 };
+
 const monthOptions = Array.from({ length: 12 }, (_, index) => {
   const date = new Date();
   date.setDate(1);
@@ -134,7 +135,7 @@ const MapBankTransactionDrawer = ({ isOpen, onClose, transaction }) => {
       propertyId: data.client.propertyId,
       bedId: data.client.bedId,
       month: data.month.value,
-      year: new Date().getFullYear(),
+      year: data.month.year, // Correct
       expenseCategory: data.paymentType.value,
       status: "Updated",
       amount: Number(transaction.deposit || 0),
