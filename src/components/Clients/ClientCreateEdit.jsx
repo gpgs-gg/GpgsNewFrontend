@@ -651,6 +651,11 @@ const ClientCreateEdit = () => {
                             <label className="form-label required-label">
                                Rent Date{" "}
                             </label>
+                            {!canCancelBooking && (
+                                        <small className="col-span-4 text-end text-red-500">
+                                            Booking can only be cancelled when Client DOJ is today or in the future.
+                                        </small>
+                                    )}
                         </div>
                         {/* <div className="form-group">
                             <input
@@ -668,11 +673,7 @@ const ClientCreateEdit = () => {
                             />
                             <label className="form-label required-label">Deposit</label>
                         </div> */}
-                             {!canCancelBooking && (
-                                        <small className="col-span-4 text-end text-red-500">
-                                            Booking can only be cancelled when Client DOJ is today or in the future.
-                                        </small>
-                                    )}
+                             
                     </div>
                 </div>
                 <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">

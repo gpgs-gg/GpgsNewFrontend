@@ -76,13 +76,21 @@ const BankDetailsList = () => {
                 Manage all bank accounts.
               </p>
             </div>
-
-            <button
+      <div className="flex gap-5 justify-center items-center">
+             <button
               onClick={handleAdd}
               className="theme-btn"
             >
               + Add Bank Account
             </button>
+            <button
+              onClick={() => window.history.back()}
+              className="border px-2 py-1 rounded-md"
+            >
+              Cancel
+            </button>
+       
+      </div>
           </div>
 
           {isLoading ? (

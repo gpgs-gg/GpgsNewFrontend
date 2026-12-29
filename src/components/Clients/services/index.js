@@ -299,3 +299,28 @@ export const useClientDocumentDashboardStats = (enabled = true) => {
     enabled,
   });
 };
+
+export const exportMissingClientDocuments = async () => {
+  const response = await apiClient.get(
+    "/clients/export/missing-documents",
+    {
+      responseType: "blob",
+    }
+  );
+
+  const blob = new Blob([response.data], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = window.URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "GPGS_Missing_Client_Documents.csv";
+
+  document.body.appendChild(link);
+  link.click();
+
+  link.remove();
+  window.URL.revokeObjectURL(url);
+};

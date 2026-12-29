@@ -508,7 +508,7 @@ const selectedDepartment = filters.departmentId;
       text-gray-700 hover:bg-gray-50 hover:border-gray-400
       transition-colors whitespace-nowrap"
           >
-            <span className="text-lg leading-none">←</span>
+         
             Back to Tickets
           </Link>
           {/* Department Filter */}

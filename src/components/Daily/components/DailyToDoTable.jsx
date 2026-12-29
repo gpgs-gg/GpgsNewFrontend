@@ -16,6 +16,8 @@ const FREQUENCY_WIDTH = 60;
 const ACTIVITIES_WIDTH = 250; // Adjusted slightly for better fit
 const FIXED_COL_WIDTH = 160; // Slightly wider to accommodate pills
 const HIDDEN_COLUMNS = ["Notify"];
+const OFFICE_BUILDING_CLEANING = "Office Building Cleaning";
+const OFFICE_BUILDING_PROPERTIES = ["RH132BNVNL17", "RH10ALOKNL21"];
 
 /* ================= COLOR CONFIG ================= */
 /* Updated to match Screenshot Styles (Pill shapes with specific bg/text colors) */
@@ -297,7 +299,25 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
   let diffDays;
 
   /* ================= formatDateInput  ================= */
-  const getStatusForCell = (frequency, cellValue, uplValue) => {
+  const getStatusForCell = (frequency, cellValue, uplValue, activity, propertyCode) => {
+
+    // Office Building Cleaning: Only designated office properties are applicable
+   const normalizedActivity = String(activity ?? "")
+  .trim()
+  .replace(/\s+/g, " ")
+  .toLowerCase();
+
+const normalizedProperty = String(propertyCode ?? "")
+  .trim()
+  .toUpperCase();
+
+if (
+  normalizedActivity.includes("office building cleaning") &&
+  !OFFICE_BUILDING_PROPERTIES.includes(normalizedProperty)
+) {
+  return "NA";
+}
+
     const freq = Number(frequency);
     const notifyDays = Math.max(0, Number(uplValue) || 0);
 
@@ -308,7 +328,6 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
 
     const completedDate = parseCellDate(cellValue);
 
-    // No valid completion history
     if (!completedDate) {
       return COLORS.OVERDUE;
     }
@@ -316,33 +335,28 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
     completedDate.setHours(0, 0, 0, 0);
 
     const diffDays = Math.round(
-      (today.getTime() - completedDate.getTime()) / (1000 * 60 * 60 * 24),
+      (today.getTime() - completedDate.getTime()) / (1000 * 60 * 60 * 24)
     );
 
-    // Future completion date
-    if (diffDays < 0) {
-      return COLORS.DUE;
-    }
+    if (diffDays < 0) return COLORS.DUE;
 
-    // Task is due today
-    // Task is due today only when the frequency period has elapsed
     if (diffDays === freq && notifyDays > 0) {
       return COLORS.SAMEDAY;
     }
 
-    // Task is overdue
     if (diffDays > freq) {
       return COLORS.OVERDUE;
     }
 
-    // Upcoming notification period
     if (freq - diffDays <= notifyDays) {
       return COLORS.UPCOMING;
     }
 
-    // Completed and not yet due
     return COLORS.DONE;
   };
+
+
+
 
   // const getStatusForCell = (frequency, cellValue, uplValue) => {
   //   const freq = Number(frequency);
@@ -601,7 +615,13 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
           return;
         }
 
-        const status = getStatusForCell(frequency, row[head], notify);
+        const status = getStatusForCell(
+          frequency,
+          row[head],
+          notify,
+          row.Activities,
+          head
+        );
 
         if (status === targetStatus) {
           matchingColumns.add(head);
@@ -614,10 +634,9 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
 
   // getFilterClass
   const getFilterClass = (type, baseClass) =>
-    `${baseClass} cursor-pointer transition ${
-      statusFilter === type
-        ? "ring-2 ring-offset-1 ring-gray-400 font-bold"
-        : "opacity-80 hover:opacity-100"
+    `${baseClass} cursor-pointer transition ${statusFilter === type
+      ? "ring-2 ring-offset-1 ring-gray-400 font-bold"
+      : "opacity-80 hover:opacity-100"
     }`;
 
   //  apply status filter
@@ -707,7 +726,7 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
         (header) =>
           typeof header === "object" &&
           normalizeLocation(header.location) ===
-            normalizeLocation(selectedLocation),
+          normalizeLocation(selectedLocation),
       )
       .map((header) => header.title);
 
@@ -875,11 +894,9 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
                 return (
                   <th
                     key={i}
-                    className={`${
-                      i === 0 ? "text-center" : "text-left"
-                    } py-3 px-4 font-bold  uppercase tracking-wider text-xs border-b border-gray-200 ${
-                      i === 0 ? "sticky z-50 bg-gray-50" : ""
-                    } ${!isFilteredColumn && i > 0 ? "hidden" : ""}`}
+                    className={`${i === 0 ? "text-center" : "text-left"
+                      } py-3 px-4 font-bold  uppercase tracking-wider text-xs border-b border-gray-200 ${i === 0 ? "sticky z-50 bg-gray-50" : ""
+                      } ${!isFilteredColumn && i > 0 ? "hidden" : ""}`}
                     style={{
                       left: i === 0 ? getStickyLeft(i) : undefined,
                       width: getColumnWidth(i, head),
@@ -920,13 +937,12 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
               return (
                 <tr
                   key={rIdx}
-                  className={`group transition-all duration-200 ${
-                    statusFilter &&
+                  className={`group transition-all duration-200 ${statusFilter &&
                     selectedActivities.length > 0 &&
                     !selectedActivities.includes(row.Activities)
-                      ? "bg-gray-50 opacity-40 grayscale"
-                      : "hover:bg-gray-50"
-                  }`}
+                    ? "bg-gray-50 opacity-40 grayscale"
+                    : "hover:bg-gray-50"
+                    }`}
                 >
                   {visibleHeaders.map((head, cIdx) => {
                     const sticky = cIdx === 0;
@@ -939,7 +955,13 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
                     const width = getColumnWidth(cIdx, head);
                     const cellStatus =
                       head !== "Activities"
-                        ? getStatusForCell(frequency, currentValue, upl)
+                        ? getStatusForCell(
+                          frequency,
+                          currentValue,
+                          upl,
+                          row.Activities,
+                          head
+                        )
                         : "";
                     const isFilteredColumn =
                       head === "Activities" ||
@@ -956,6 +978,14 @@ export default function DailyTodoTable({ title, useFetchHook, useUpdateHook }) {
                       let icon = null;
                       let baseClass =
                         "inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ";
+
+                      if (status === "NA") {
+                        return (
+                          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-500 border border-gray-200">
+                            NA
+                          </span>
+                        );
+                      }
 
                       // Add border and shadow to mimic screenshot pills
                       if (status === COLORS.DONE) {
@@ -1100,7 +1130,7 @@ ${!isFilteredColumn ? "hidden" : ""}
                                       (h) =>
                                         h !== "S.No" &&
                                         String(row[h] ?? "NA") !==
-                                          String(rows[rowIdx][h] ?? "NA"),
+                                        String(rows[rowIdx][h] ?? "NA"),
                                     ),
                                   ),
                                 );
@@ -1193,61 +1223,60 @@ ${!isFilteredColumn ? "hidden" : ""}
                                     cellStatus === COLORS.OVERDUE ||
                                     cellStatus === COLORS.UPCOMING ||
                                     cellStatus === COLORS.SAMEDAY) && (
-                                    <div className="absolute inset-0 hidden group-hover/cell:flex items-center justify-center z-10 transition-all opacity-0 group-hover/cell:opacity-100">
-                                      <button
-                                        onClick={() => {
-                                          const today = new Date();
-                                          const day = String(
-                                            today.getDate(),
-                                          ).padStart(2, "0");
-                                          const months = [
-                                            "Jan",
-                                            "Feb",
-                                            "Mar",
-                                            "Apr",
-                                            "May",
-                                            "Jun",
-                                            "Jul",
-                                            "Aug",
-                                            "Sep",
-                                            "Oct",
-                                            "Nov",
-                                            "Dec",
-                                          ];
-                                          const month =
-                                            months[today.getMonth()];
-                                          const year = today.getFullYear();
-                                          const dateStr = `${day} ${month} ${year}`;
-                                          handleCellEdit(rIdx, head, dateStr);
-                                        }}
-                                        className=" border border-gray-300 shadow-sm hover:bg-gray-50 text-gray-700 text-xs font-semibold py-1 px-3 rounded flex items-center gap-1"
-                                      >
-                                        <svg
-                                          className="w-3 h-3"
-                                          fill="none"
-                                          viewBox="0 0 24 24"
-                                          stroke="currentColor"
+                                      <div className="absolute inset-0 hidden group-hover/cell:flex items-center justify-center z-10 transition-all opacity-0 group-hover/cell:opacity-100">
+                                        <button
+                                          onClick={() => {
+                                            const today = new Date();
+                                            const day = String(
+                                              today.getDate(),
+                                            ).padStart(2, "0");
+                                            const months = [
+                                              "Jan",
+                                              "Feb",
+                                              "Mar",
+                                              "Apr",
+                                              "May",
+                                              "Jun",
+                                              "Jul",
+                                              "Aug",
+                                              "Sep",
+                                              "Oct",
+                                              "Nov",
+                                              "Dec",
+                                            ];
+                                            const month =
+                                              months[today.getMonth()];
+                                            const year = today.getFullYear();
+                                            const dateStr = `${day} ${month} ${year}`;
+                                            handleCellEdit(rIdx, head, dateStr);
+                                          }}
+                                          className=" border border-gray-300 shadow-sm hover:bg-gray-50 text-gray-700 text-xs font-semibold py-1 px-3 rounded flex items-center gap-1"
                                         >
-                                          <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth="3"
-                                            d="M12 4v16m8-8H4"
-                                          />
-                                        </svg>
-                                        Mark Done
-                                      </button>
-                                    </div>
-                                  )}
+                                          <svg
+                                            className="w-3 h-3"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                          >
+                                            <path
+                                              strokeLinecap="round"
+                                              strokeLinejoin="round"
+                                              strokeWidth="3"
+                                              d="M12 4v16m8-8H4"
+                                            />
+                                          </svg>
+                                          Mark Done
+                                        </button>
+                                      </div>
+                                    )}
 
                                   {/* Hover Tooltip for History */}
                                   {historyArr.length > 0 && (
                                     <div
-                                      className={`absolute top-1/2 -translate-y-1/2 opacity-0 invisible group-hover/cell:opacity-100 group-hover/cell:visible transition-opacity duration-200 bg-gray-900 text-white text-xs rounded-md py-2 px-3 pointer-events-none z-[9999] shadow-xl min-w-[150px] w-max ${
-                                        isLastColumn
-                                          ? "right-full mr-2"
-                                          : "left-full ml-2"
-                                      }`}
+                                      className={`absolute top-1/2 -translate-y-1/2 opacity-0 invisible group-hover/cell:opacity-100 group-hover/cell:visible transition-opacity duration-200 bg-gray-900 text-white text-xs rounded-md py-2 px-3 pointer-events-none z-[9999] shadow-xl min-w-[150px] w-max ${isLastColumn
+                                        ? "right-full mr-2"
+                                        : "left-full ml-2"
+                                        }`}
                                     >
                                       <div className="font-bold border-b border-gray-700 pb-1 mb-1">
                                         History

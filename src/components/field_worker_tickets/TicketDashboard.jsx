@@ -485,12 +485,12 @@ export const TicketDashboard = () => {
           {/* Back Button */}
           <Link
             to="/tickets"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5
+            className="flex items-center justify-center gap-2 px-4 py-2.5
       bg-white border border-gray-300 rounded-lg text-sm font-medium
       text-gray-700 hover:bg-gray-50 hover:border-gray-400
       transition-colors whitespace-nowrap"
           >
-            <span className="text-lg leading-none">←</span>
+            
             Back to Tickets
           </Link>
           {/* Department Filter */}

@@ -385,15 +385,7 @@ const TicketsList = () => {
                   </p>
                 </div>
 
-                {/* Dashboard Toggle */}
-                <NavLink
-                  to="/tickets/dashboard"
-                  end
-                  className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-                >
-                  <LayoutDashboard size={18} />
-                  Dashboard
-                </NavLink>
+             
               </div>
 
               {/* Right Section: Legend + Add Ticket */}
@@ -420,6 +412,15 @@ const TicketsList = () => {
                       SLA Warning
                     </span>
                   </div>
+                     {/* Dashboard Toggle */}
+                <NavLink
+                  to="/tickets/dashboard"
+                  end
+                  className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                >
+                  <LayoutDashboard size={18} />
+                  Dashboard
+                </NavLink>
                 </div>
 
                 {/* Add Ticket */}

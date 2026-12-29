@@ -296,68 +296,68 @@ const BankTransactionList = () => {
   };
 
   const renderExpenseCategories = (categories) => {
-  const categoryList = Array.isArray(categories)
-    ? categories
-    : categories
-      ? String(categories)
+    const categoryList = Array.isArray(categories)
+      ? categories
+      : categories
+        ? String(categories)
           .split(",")
           .map((item) => item.trim())
-      : [];
+        : [];
 
-  const validCategories = categoryList.filter(Boolean);
+    const validCategories = categoryList.filter(Boolean);
 
-  if (!validCategories.length) {
-    return <span className="text-gray-400">-</span>;
-  }
+    if (!validCategories.length) {
+      return <span className="text-gray-400">-</span>;
+    }
 
-  const visibleCategories = validCategories.slice(0, 1);
-  const remainingCount = validCategories.length - 2;
+    const visibleCategories = validCategories.slice(0, 1);
+    const remainingCount = validCategories.length - 2;
 
-  return (
-    <div className="group relative flex items-center justify-center gap-1.5 min-w-[220px]">
-      {visibleCategories.map((category, index) => (
-        <span
-          key={`${category}-${index}`}
-          className="inline-flex max-w-[120px] truncate items-center px-2 py-1 font-medium text-black"
-          title={category}
-        >
-          {category}
-        </span>
-      ))}
-
-      {remainingCount > 0 && (
-        <div className="relative shrink-0">
-          <span className="cursor-pointer rounded-full border border-gray-300 bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600">
-            +{remainingCount}
+    return (
+      <div className="group relative flex items-center justify-center gap-1.5 min-w-[220px]">
+        {visibleCategories.map((category, index) => (
+          <span
+            key={`${category}-${index}`}
+            className="inline-flex max-w-[120px] truncate items-center px-2 py-1 font-medium text-black"
+            title={category}
+          >
+            {category}
           </span>
+        ))}
 
-          {/* All categories tooltip */}
-          <div className="absolute right-0 top-full z-50 mt-2 hidden w-[520px] group-hover:block">
-            <div className="rounded-lg border border-gray-200 bg-white p-3 shadow-xl">
-              <p className="mb-2 text-xs font-semibold text-gray-500">
-                ALL EXPENSE CATEGORIES ({validCategories.length})
-              </p>
+        {remainingCount > 0 && (
+          <div className="relative shrink-0">
+            <span className="cursor-pointer rounded-full border border-gray-300 bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-600">
+              +{remainingCount}
+            </span>
 
-              {/* Scrollable Categories */}
-              <div className="max-h-[220px] overflow-y-auto pr-2">
-                <div className="grid grid-cols-3 gap-1">
-                  {validCategories.map((category, index) => (
-                    <div
-                      key={`${category}-${index}`}
-                      className="rounded-md  text-sm text-black hover:bg-gray-100 break-words"
-                    >
-                      {category}
-                    </div>
-                  ))}
+            {/* All categories tooltip */}
+            <div className="absolute right-0 top-full z-50 mt-2 hidden w-[520px] group-hover:block">
+              <div className="rounded-lg border border-gray-200 bg-white p-3 shadow-xl">
+                <p className="mb-2 text-xs font-semibold text-gray-500">
+                  ALL EXPENSE CATEGORIES ({validCategories.length})
+                </p>
+
+                {/* Scrollable Categories */}
+                <div className="max-h-[220px] overflow-y-auto pr-2">
+                  <div className="grid grid-cols-3 gap-1">
+                    {validCategories.map((category, index) => (
+                      <div
+                        key={`${category}-${index}`}
+                        className="rounded-md  text-sm text-black hover:bg-gray-100 break-words"
+                      >
+                        {category}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
-};
+        )}
+      </div>
+    );
+  };
   return (
     <>
       <div className="space-y-5">
@@ -494,6 +494,16 @@ const BankTransactionList = () => {
                 >
                   Withdrawal
                 </button>
+                {isAdmin && (
+                  <Link to="/bank-details">
+                    <button
+                      className={`px-4 py-2 rounded-lg border bg-white`}
+                    >
+                      A/C Details
+                    </button>
+
+                  </Link>
+                )}
               </div>
 
               {/* Buttons */}
@@ -650,7 +660,7 @@ const BankTransactionList = () => {
                             {item?.propertyId?.propertyCode ||
                               item?.expenseCode?.label}
                           </td>
-                         <td className="p-3 text-center">
+                          <td className="p-3 text-center">
                             {renderExpenseCategories(item?.expenseCategory)}
                           </td>
                           <td className="p-3 text-center">
@@ -770,8 +780,8 @@ const BankTransactionList = () => {
                                     }}
                                     title={item?.isMapped ? "Already Mapped" : "Link Payment"}
                                     className={`w-8 h-8 flex items-center justify-center rounded ${item?.isMapped
-                                        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                                        : "bg-green-200 text-green-700 hover:bg-green-200"
+                                      ? "bg-gray-200 text-gray-400 cursor-not-allowed"
+                                      : "bg-green-200 text-green-700 hover:bg-green-200"
                                       }`}
                                   >
                                     <Link2 size={16} />

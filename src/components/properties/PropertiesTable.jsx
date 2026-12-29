@@ -610,7 +610,7 @@ const PropertiesTable = () => {
                                 className="inline-flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-200 whitespace-nowrap"
                               >
                                 <Receipt size={16} />
-                                Add Property Expense
+                              Expenses
                               </button>
                             </Link>
                           </div>

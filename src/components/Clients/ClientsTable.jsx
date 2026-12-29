@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Pencil, Filter, Info, FileText } from "lucide-react";
+import { Pencil, Filter, Info, FileText, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import Pagination from "../common/Pagination";
 import NoDataFound from "../common/NoDataFound";
@@ -10,6 +10,7 @@ import {
   useGenerateSingleClientMonthlyRent,
   useRentGenerationLogs,
   useEnableClientLogin,
+  exportMissingClientDocuments,
 } from "./services";
 import ClientMobileCard from "./ClientMobileCard";
 import usePersistedFilters from "../hooks/usePersistedFilters";
@@ -398,8 +399,26 @@ const ClientsTable = () => {
     });
   };
 
-  console.log(hasActiveFilters)
+const [isExportingDocs, setIsExportingDocs] = useState(false);
 
+const handleExportMissingDocs = async () => {
+  try {
+    setIsExportingDocs(true);
+
+    await exportMissingClientDocuments();
+
+    toast.success("Missing documents CSV downloaded successfully");
+  } catch (error) {
+    console.error("Export Missing Docs Error:", error);
+
+    toast.error(
+      error?.response?.data?.message ||
+        "Failed to export missing documents"
+    );
+  } finally {
+    setIsExportingDocs(false);
+  }
+};
 
   return (
     <>
@@ -421,17 +440,40 @@ const ClientsTable = () => {
 
             </div>
 
-            <div>
-              <button
-                type="button"
-                onClick={() =>
-                  setSelectedRentLog(rentGenerationLogsResponse?.data)
-                }
-                className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-100"
-              >
-                Rent Generation Logs
-              </button>
-            </div>
+         
+<div className="flex items-center gap-2 flex-wrap justify-end">
+
+  {/* Export Missing Documents */}
+                {user?.role?.toLowerCase() === "admin" && (
+  <button
+    type="button"
+    onClick={handleExportMissingDocs}
+    disabled={isExportingDocs}
+    className="flex items-center gap-2 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-100 disabled:opacity-50"
+  >
+    {isExportingDocs ? (
+      <Loader />
+    ) : (
+      <Download size={17} />
+    )}
+
+    {isExportingDocs ? "Exporting..." : "Export Missing Docs"}
+  </button>
+  )}
+
+  {/* Rent Generation Logs */}
+  <button
+    type="button"
+    onClick={() =>
+      setSelectedRentLog(rentGenerationLogsResponse?.data)
+    }
+    className="rounded-lg border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
+  >
+    Rent Generation Logs
+  </button>
+
+</div>
+
             
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">

@@ -515,69 +515,83 @@ const SalaryEdit = () => {
             HEADER
         ============================================================ */}
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-400 px-3 sm:px-4 py-3">
-          <div className="flex flex-col gap-4">
-            {/* Header: Back button + Employee details */}
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  navigate(`/salary/all?month=${month}&year=${year}`)
-                }
-                className="shrink-0 p-2 rounded-lg border border-gray-300 hover:bg-gray-100 transition"
-                title="Back"
-              >
-                <ArrowLeft size={20} />
-              </button>
 
-              <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
-                  Edit Salary
-                </h1>
+<div className="bg-white rounded-xl shadow-sm border border-gray-300 px-3 sm:px-4 lg:px-5 py-3 sm:py-4">
+  <div className="flex flex-col gap-4">
 
-                <p className="text-sm text-gray-500 truncate">
-                  {salary?.employeeName ||
-                    salary?.employee?.employeeName ||
-                    "Employee"}{" "}
-                  ({employeeId})
-                </p>
-              </div>
-            </div>
+    {/* Header */}
+    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
 
-            {/* Salary Period */}
-            <div className="text-sm text-gray-500">
-              Salary Period:{" "}
-              <span className="font-medium text-gray-700">
+      {/* Back Button + Employee Details */}
+      <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
+
+        <button
+          type="button"
+          onClick={() =>
+            navigate(`/salary/all?month=${month}&year=${year}`)
+          }
+          className="shrink-0 p-2 rounded-lg border border-gray-300 hover:bg-gray-100 transition"
+          title="Back"
+        >
+          <ArrowLeft size={20} />
+        </button>
+
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-800">
+            Edit Salary
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-xs sm:text-sm text-gray-500">
+            <span className="font-medium text-gray-700 break-words">
+              {salary?.employeeName ||
+                salary?.employee?.employeeName ||
+                "Employee"}
+            </span>
+
+            <span className="text-gray-400">({employeeId})</span>
+
+            <span className="hidden sm:inline text-gray-300">|</span>
+
+            <span>
+              Salary Period:
+              <span className="font-semibold text-gray-700 ml-1">
                 {new Date(year, month - 1).toLocaleString("en-US", {
                   month: "long",
                 })}{" "}
-                - {year}
+                {year}
               </span>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3">
-              <button
-                type="button"
-                onClick={() =>
-                  navigate(`/salary/all?month=${month}&year=${year}`)
-                }
-                disabled={isPending}
-                className="w-full sm:w-auto border border-gray-600 hover:bg-gray-700 hover:text-white px-3 sm:px-6 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg font-medium transition"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="submit"
-                disabled={isPending}
-                className="w-full sm:w-auto theme-btn text-white px-3 sm:px-6 py-1.5 sm:py-2 text-sm sm:text-base rounded-lg hover:bg-gray-700"
-              >
-                {isPending ? "Updating..." : "Update Salary"}
-              </button>
-            </div>
+            </span>
           </div>
         </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-row gap-2 sm:gap-3 w-full lg:w-auto lg:shrink-0">
+
+        <button
+          type="button"
+          onClick={() =>
+            navigate(`/salary/all?month=${month}&year=${year}`)
+          }
+          disabled={isPending}
+          className="w-full sm:w-auto border border-gray-400 text-gray-700 hover:bg-gray-100 px-3 sm:px-5 py-2 text-sm rounded-lg font-medium transition disabled:opacity-50"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          disabled={isPending}
+          className="w-full sm:w-auto theme-btn text-white px-3 sm:px-5 py-2 text-sm rounded-lg font-medium hover:bg-gray-700 transition disabled:opacity-50"
+        >
+          {isPending ? "Updating..." : "Update Salary"}
+        </button>
+
+      </div>
+    </div>
+
+  </div>
+</div>
 
         {/* ============================================================
             SALARY DETAILS
@@ -588,7 +602,7 @@ const SalaryEdit = () => {
             Salary Details
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             {/* PAID LEAVES */}
 
             <div className="form-group">
@@ -746,8 +760,8 @@ const SalaryEdit = () => {
                 {netAdjustment !== 0 && (
                   <div
                     className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${netAdjustment > 0
-                        ? "bg-green-50 text-green-700"
-                        : "bg-red-50 text-red-700"
+                      ? "bg-green-50 text-green-700"
+                      : "bg-red-50 text-red-700"
                       }`}
                   >
                     {netAdjustment > 0 ? "+" : "-"} ₹
