@@ -531,3 +531,27 @@ export const usePropertyAgreementDashboardStats = () => {
     staleTime: 5 * 60 * 1000,
   });
 };
+
+
+export const exportActivePropertiesWithoutAgreement = async () => {
+  const response = await apiClient.get(
+    "/properties/export/active-without-agreement",
+    { responseType: "blob" }
+  );
+
+  const url = window.URL.createObjectURL(
+    new Blob([response.data], {
+      type: "text/csv;charset=utf-8;",
+    })
+  );
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "GPGS_Active_Properties_Without_Agreement.csv";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  window.URL.revokeObjectURL(url);
+};

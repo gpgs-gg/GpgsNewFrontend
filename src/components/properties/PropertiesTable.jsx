@@ -10,13 +10,14 @@ import {
   X,
   Plus,
   Receipt,
+  Download,
 } from "lucide-react";
 import { formatDate, formatDateAndTime } from "../../utils/dateFormatter";
 import { Link } from "react-router-dom";
 import Pagination from "../common/Pagination";
 import PropertyFilter from "./PropertyFilter";
 import NoDataFound from "../common/NoDataFound";
-import { usePropertiesData } from "./services";
+import { exportActivePropertiesWithoutAgreement, usePropertiesData } from "./services";
 
 import { useForm } from "react-hook-form";
 import { IoIosCall } from "react-icons/io";
@@ -203,7 +204,7 @@ const PropertiesTable = () => {
         onError: (error) => {
           toast.error(
             error?.response?.data?.message ||
-              "Failed to delete selected properties.",
+            "Failed to delete selected properties.",
           );
         },
       });
@@ -258,12 +259,29 @@ const PropertiesTable = () => {
         onError: (error) => {
           toast.error(
             error?.response?.data?.message ||
-              "Failed to create property sequence",
+            "Failed to create property sequence",
           );
         },
       },
     );
   };
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportProperties = async () => {
+    try {
+      setIsExporting(true);
+
+      await exportActivePropertiesWithoutAgreement();
+
+      toast.success("Properties CSV exported successfully");
+    } catch (error) {
+      console.error("Property Export Error:", error);
+      toast.error("Failed to export properties");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <>
       <div className="space-y-5">
@@ -282,7 +300,16 @@ const PropertiesTable = () => {
             </div>
 
             {/* Buttons */}
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center">  
+              <button
+                type="button"
+                onClick={handleExportProperties}
+                disabled={isExporting}
+                className="flex items-center gap-2 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm font-semibold text-green-700 hover:bg-green-100 disabled:opacity-50"
+              >
+                <Download size={17} />
+                {isExporting ? "Exporting..." : "Export Missing Agreements"}
+              </button>
               <button
                 type="button"
                 onClick={() => setSequenceModalOpen(true)}
@@ -547,11 +574,10 @@ const PropertiesTable = () => {
                         </td>
                         <td className="p-3 text-center">
                           <span
-                            className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                              item.status === "Active"
+                            className={`px-3 py-1 rounded-full text-xs font-semibold ${item.status === "Active"
                                 ? "bg-green-100 text-green-700"
                                 : "bg-red-100 text-red-700"
-                            }`}
+                              }`}
                           >
                             {item.status}
                           </span>
@@ -610,7 +636,7 @@ const PropertiesTable = () => {
                                 className="inline-flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-200 whitespace-nowrap"
                               >
                                 <Receipt size={16} />
-                              Expenses
+                                Expenses
                               </button>
                             </Link>
                           </div>
